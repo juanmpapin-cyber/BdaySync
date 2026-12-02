@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { copy } from '../../copy/es';
 import type { DrawResult, DrawWarning } from '../../domain/draw';
 import type { Team } from '../../domain/types';
-import { isOwnCelebration } from '../../domain/visibility';
+import { isOwnCelebration, visibleLoads } from '../../domain/visibility';
 import { useDataStore } from '../../store/dataStore';
 import { useSessionStore } from '../../store/sessionStore';
 import { useUiStore } from '../../store/uiStore';
@@ -38,7 +38,7 @@ export function DrawPreviewDrawer({ team, mode, onClose }: Props) {
     }
   }
 
-  const loads = Object.entries(result.loads).sort(([a], [b]) => nameOf(a).localeCompare(nameOf(b), 'es'));
+  const loads = Object.entries(visibleLoads(result.loads, result.all, email)).sort(([a], [b]) => nameOf(a).localeCompare(nameOf(b), 'es'));
 
   return (
     <Drawer

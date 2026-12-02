@@ -186,11 +186,15 @@ export const useDataStore = create<DataState>((set, get) => {
 
     previewDraw(teamId, mode, seed) {
       const { year, people, celebrations } = get();
+      const members = people.filter((p) => p.teamId === teamId);
+      const memberIds = new Set(members.map((p) => p.id));
       return drawTeam({
         year,
         teamId,
-        people: people.filter((p) => p.teamId === teamId),
-        existing: celebrations.filter((c) => c.year === year && c.teamId === teamId),
+        people: members,
+        // También las de miembros que vienen de otro equipo (p. ej. en revisión
+        // con colecta): si no, el sorteo crearía otra con el mismo id y la pisaría.
+        existing: celebrations.filter((c) => c.year === year && (c.teamId === teamId || memberIds.has(c.personId))),
         mode,
         today: get().today(),
         now: nowIso(),

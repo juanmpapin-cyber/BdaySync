@@ -68,7 +68,8 @@ function spread(loads: Record<Id, number>): { min: number; max: number } {
 /**
  * Sortea quién organiza cada cumpleaños de un equipo en un año.
  * Reglas: nadie organiza el propio; entre los candidatos de menor carga se
- * elige al azar; lo fijo (manual, pasado, y en `fill` lo ya asignado) no se toca.
+ * elige al azar; lo fijo (manual, en revisión, pasado, y en `fill` lo ya
+ * asignado) no se toca.
  */
 export function drawTeam(input: DrawInput, rng: () => number): DrawResult {
   const { year, people, existing, mode, today, now } = input;
@@ -84,7 +85,8 @@ export function drawTeam(input: DrawInput, rng: () => number): DrawResult {
 
   // 2. Separar lo fijo de lo que se asigna.
   const isFixed = (c: Celebration): boolean =>
-    c.assignment === 'manual' || c.date < today || (mode === 'fill' && c.organizerId !== undefined);
+    c.assignment === 'manual' || c.needsReview === true || c.date < today
+    || (mode === 'fill' && c.organizerId !== undefined);
   const fixed = start.filter(isFixed);
   const open = start.filter((c) => !isFixed(c)).map(withoutOrganizer);
 

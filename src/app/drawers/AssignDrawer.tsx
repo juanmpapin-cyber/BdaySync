@@ -2,6 +2,8 @@ import { useState, type FormEvent } from 'react';
 import { copy } from '../../copy/es';
 import { canOrganize } from '../../domain/eligibility';
 import type { Celebration } from '../../domain/types';
+import { isOwnCelebration } from '../../domain/visibility';
+import { useSessionStore } from '../../store/sessionStore';
 import { useDataStore } from '../../store/dataStore';
 import { useUiStore } from '../../store/uiStore';
 import { Drawer } from '../../ui/Drawer';
@@ -13,10 +15,12 @@ export function AssignDrawer({ celebration, onClose }: { celebration: Celebratio
   const celebrations = useDataStore((s) => s.celebrations);
   const assignOrganizer = useDataStore((s) => s.assignOrganizer);
   const showToast = useUiStore((s) => s.showToast);
+  const email = useSessionStore((s) => s.email);
   const [value, setValue] = useState(celebration.organizerId ?? '');
 
-  const load = (id: string) =>
-    celebrations.filter((c) => c.year === celebration.year && c.organizerId === id).length;
+  // La celebración propia no cuenta: su carga delataría quién la organiza.
+  const load = (id: string) => celebrations
+    .filter((c) => c.year === celebration.year && c.organizerId === id && !isOwnCelebration(c, email)).length;
   const candidates = people
     .filter((p) => p.teamId === celebration.teamId && canOrganize(p) && p.id !== celebration.personId)
     .sort((a, b) => a.name.localeCompare(b.name, 'es'));

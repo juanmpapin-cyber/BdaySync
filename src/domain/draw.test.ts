@@ -150,4 +150,13 @@ describe('drawTeam', () => {
     const r = drawTeam(input({ people: team(3) }), seededRng(1));
     expect(r.loads).toEqual({ p0: 1, p1: 1, p2: 1 });
   });
+
+  it('redraw no toca celebraciones en revisión', () => {
+    const people = team(4);
+    const review = makeCelebration({ personId: 'p0', date: '2027-03-10', organizerId: 'p1', needsReview: true });
+    for (let seed = 1; seed <= 10; seed++) {
+      const r = drawTeam(input({ people, existing: [review], mode: 'redraw' }), seededRng(seed));
+      expect(r.all.find((c) => c.id === review.id)).toEqual(review);
+    }
+  });
 });

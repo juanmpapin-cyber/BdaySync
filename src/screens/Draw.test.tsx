@@ -120,4 +120,32 @@ describe('Sorteo', () => {
     await userEvent.click(within(card('Ventas')).getByRole('button', { name: copy.draw.redrawButton }));
     expect(within(screen.getByRole('dialog')).getByText(copy.draw.redrawWarning)).toBeInTheDocument();
   });
+
+  it('la carga por organizador no delata quién organiza el cumpleaños propio', async () => {
+    const people = [...ventas, makePerson({ id: 'yo', name: 'Admin', email: 'admin@x.com', birthday: { month: 6, day: 1 } })];
+    await setupStores({ teams, people });
+    renderAt(<Draw />);
+    await chooseYear('2027');
+    await userEvent.click(within(card('Ventas')).getByRole('button', { name: copy.draw.drawButton }));
+    const preview = screen.getByRole('dialog');
+    const shown = within(preview).getAllByRole('listitem')
+      .reduce((sum, li) => sum + Number((li.textContent ?? '').split(': ')[1]), 0);
+    expect(shown).toBe(3); // 4 cumpleaños, el propio no cuenta
+  });
+
+  it('"Cambiar" no cuenta el cumpleaños propio en la carga de cada candidato', async () => {
+    await setupStores({
+      teams,
+      people: [...ventas, makePerson({ id: 'yo', name: 'Admin', email: 'admin@x.com' })],
+      celebrations: [
+        makeCelebration({ personId: 'yo', personName: 'Admin', personEmail: 'admin@x.com', date: '2027-06-15', organizerId: 'b', organizerName: 'Beto' }),
+        makeCelebration({ personId: 'a', personName: 'Ana', date: '2027-03-01', organizerId: 'c', organizerName: 'Caro' }),
+      ],
+    });
+    renderAt(<Draw />);
+    await chooseYear('2027');
+    await userEvent.click(within(rowOf(card('Ventas'), 'Ana')).getByRole('button', { name: copy.draw.change }));
+    const select = within(screen.getByRole('dialog')).getByLabelText(copy.draw.organizer);
+    expect(within(select).getByRole('option', { name: copy.draw.loadOption('Beto', 0) })).toBeInTheDocument();
+  });
 });

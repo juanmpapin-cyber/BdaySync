@@ -175,4 +175,19 @@ describe('dataStore', () => {
     expect(useDataStore.getState().mine[0]?.collection).toEqual(col);
     expect((await repo.listCelebrations(2027))[0]?.collection).toEqual(col);
   });
+
+  it('cambiar de equipo y completar el nuevo equipo no borra una colecta empezada', async () => {
+    const collection = { amountPerPerson: 1000, contributors: { x: { name: 'X', paid: true } } };
+    await setup({
+      people: [makePerson({ id: 'a', teamId: 't1' }), makePerson({ id: 'b', teamId: 't1' }),
+        makePerson({ id: 'c', teamId: 't2' }), makePerson({ id: 'd', teamId: 't2' })],
+      celebrations: [makeCelebration({ personId: 'a', teamId: 't1', organizerId: 'b', collection })],
+    });
+    await useDataStore.getState().savePerson(makePerson({ id: 'a', teamId: 't2' }));
+    useDataStore.setState({ year: 2027 });
+    await useDataStore.getState().confirmDraw(useDataStore.getState().previewDraw('t2', 'fill', 1));
+    const a = (await repo.listCelebrations(2027)).find((c) => c.personId === 'a');
+    expect(a?.collection).toEqual(collection);
+    expect(a?.needsReview).toBe(true);
+  });
 });
