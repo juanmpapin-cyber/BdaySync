@@ -1,0 +1,60 @@
+name: Deploy a Firebase Hosting
+
+# Se dispara en cada push a main y, además, manualmente desde la pestaña
+# "Actions" del repo (botón "Run workflow") — útil para lanzar el primer
+# deploy una vez cargado el secret, sin tener que pushear nada.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build_and_deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Node 22 (LTS): Vitest 5 lo pide, y Node 20 ya no tiene soporte.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # El emulador de Firestore (firebase-tools 15) pide Java 21 o más.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - run: npm ci
+
+      # Cualquier paso que falle corta el workflow: si lint o algún test
+      # falla, el deploy no ocurre.
+      - run: npm run lint
+      - run: npm test
+
+      # Los binarios del emulador se descargan la primera vez; cachearlos
+      # ahorra esa descarga en las corridas siguientes.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/firebase/emulators
+          key: firebase-emulators-${{ hashFiles('package-lock.json') }}
+
+      # Tests contra el emulador: contrato del repositorio de Firestore y
+      # reglas de seguridad (firestore.rules).
+      - run: npm run test:emulator
+
+      # tsc -b + vite build. Si el typecheck falla, el deploy no ocurre.
+      - run: npm run build
+
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: bdaysync-dev  # PENDIENTE: id real del proyecto de Firebase
+          channelId: live
+          # Fijada, no "latest": la 15.34.2 empezó a pedir el permiso
+          # serviceusage.services.get, que la cuenta de servicio del deploy no
+          # tiene. Misma versión que el lockfile del repo. Para subirla, darle
+          # a la cuenta el rol "Service Usage Consumer" en Google Cloud IAM.
+          firebaseToolsVersion: 15.34.0
