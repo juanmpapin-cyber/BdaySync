@@ -1,0 +1,748 @@
+/* Layout de la app. Solo tokens de modernist.css — ningún valor crudo. */
+.app {
+  display: flex;
+  min-height: 100vh;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+}
+.app-main { flex: 1; min-width: 0; }
+.section { padding: var(--space-6); border-bottom: 2px solid var(--color-divider); }
+.section-head { display: flex; align-items: baseline; gap: var(--space-3); margin-bottom: var(--space-4); }
+.section-head h3 { margin: 0; }
+.row-actions { margin-left: auto; display: flex; gap: var(--space-2); }
+.mono { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+
+/* — drawer — */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  justify-content: flex-end;
+  background: color-mix(in srgb, var(--color-neutral-900) 50%, transparent);
+}
+.drawer {
+  width: min(420px, 100%);
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  border-left: 2px solid var(--color-divider);
+  box-shadow: var(--shadow-lg);
+}
+.drawer-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-bottom: 2px solid var(--color-divider);
+}
+.drawer-head h4 { margin: 0; margin-right: auto; }
+.drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.drawer-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-top: 2px solid var(--color-divider);
+}
+.field-error { margin: var(--space-1) 0 0; font-size: 12px; color: var(--color-accent-700); }
+
+/* — "Para quiénes" — */
+.field > .field-label {
+  display: block; font-size: 12px; margin-bottom: 5px;
+  color: color-mix(in srgb, var(--color-text) 70%, transparent);
+}
+.split-summary { display: flex; align-items: center; gap: var(--space-1); font-size: 14px; }
+.split-options { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+.split-option { display: inline-flex; align-items: center; gap: var(--space-2); font-size: 14px; cursor: pointer; }
+
+/* — aviso efímero — */
+/* Vive fuera de .app (ver Toast.tsx), así que no hereda su color ni tipografía. */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: var(--space-6);
+  transform: translateX(-50%);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  border: 2px solid var(--color-divider);
+  box-shadow: var(--shadow-md);
+}
+
+/* — estado vacío — */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-8) var(--space-6);
+  border: 1px dashed var(--color-divider);
+}
+.empty h4 { margin: 0; }
+.empty p { max-width: 52ch; margin: 0; }
+
+.toggle { cursor: pointer; border: 1px solid transparent; font: inherit; font-size: 11px; }
+.tag-outline.toggle { border-color: var(--color-accent); }
+
+/* — sidebar — */
+.sidebar {
+  width: 264px;
+  flex: none;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  border-right: 2px solid var(--color-divider);
+  overflow-y: auto;
+}
+.sidebar-brand { padding: var(--space-6) var(--space-4) var(--space-4); border-bottom: 2px solid var(--color-divider); }
+.sidebar-brand-name {
+  font-family: var(--font-heading);
+  font-weight: var(--font-heading-weight);
+  font-size: 20px;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.sidebar-brand-tagline {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-neutral-600);
+  margin-top: var(--space-1);
+}
+.sidebar-user {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: var(--space-2) var(--space-4); border-bottom: 2px solid var(--color-divider);
+}
+.sidebar-user-name { font-size: 12px; color: var(--color-neutral-600); }
+.accent { color: var(--color-accent); }
+.sidebar-label {
+  padding: var(--space-4) var(--space-4) var(--space-1);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-neutral-600);
+}
+.sidebar-trips, .sidebar-views { display: flex; flex-direction: column; }
+.trip-link, .view-link {
+  display: block;
+  padding: var(--space-3);
+  color: var(--color-text);
+  text-decoration: none;
+  border-left: 3px solid transparent;
+}
+.trip-link.is-active, .view-link.is-active {
+  background: var(--color-accent-100);
+  border-left-color: var(--color-accent);
+}
+.view-link.is-active { color: var(--color-accent); }
+.trip-link-name {
+  display: block;
+  font-family: var(--font-heading);
+  font-weight: var(--font-heading-weight);
+  font-size: 14px;
+}
+.trip-link-meta { display: block; font-size: 11px; color: var(--color-neutral-600); }
+.view-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-family: var(--font-heading);
+  font-weight: var(--font-heading-weight);
+  font-size: 14px;
+}
+.view-dot { width: var(--space-2); height: var(--space-2); flex: none; background: var(--color-neutral-400); }
+.view-link.is-active .view-dot { background: var(--color-accent); }
+
+/* — header del viaje — */
+.trip-header { padding: var(--space-6); border-bottom: 2px solid var(--color-divider); }
+.trip-header h2 { margin: 0; }
+.trip-header p { margin: var(--space-2) 0 var(--space-4); }
+.trip-edit { text-align: left; margin-bottom: var(--space-4); }
+.stat-row { display: flex; border: 1px solid var(--color-divider); width: fit-content; }
+.stat { padding: var(--space-3) var(--space-4); border-right: 1px solid var(--color-divider); }
+.stat:last-child { border-right: 0; }
+.stat-value {
+  font-family: var(--font-heading);
+  font-weight: var(--font-heading-weight);
+  font-size: 25px;
+  line-height: 1;
+}
+.stat-value.accent { color: var(--color-accent); }
+.stat-label {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-neutral-600);
+  margin-top: var(--space-1);
+}
+
+/* — itinerario — */
+.segment {
+  display: grid;
+  /* Metadatos del tramo a la izquierda, contenido a la derecha. 9fr/16fr
+     aproxima el ~230px de ~640px de columna de metadatos del hand-off. */
+  grid-template-columns: 9fr 16fr;
+  gap: var(--space-6);
+  border-bottom: 2px solid var(--color-divider);
+  padding-bottom: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+.segment-meta { min-width: 0; }
+.segment-meta h4 { margin: var(--space-1) 0 0; }
+.segment-meta .text-muted { margin-top: var(--space-1); }
+.segment-index {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+.segment-nights {
+  margin-top: var(--space-3);
+}
+.segment-nights strong {
+  font-family: var(--font-heading);
+  font-weight: var(--font-heading-weight);
+}
+.segment-body { min-width: 0; }
+.stop-row { border-top: 1px solid var(--color-divider); }
+.connector {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  font-size: 12px;
+  color: var(--color-neutral-600);
+}
+.connector.is-air { color: var(--color-accent); }
+.connector-mode {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.stop-button {
+  display: grid;
+  grid-template-columns: 2fr 2fr 1.2fr 1fr 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3);
+  text-align: left;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+.stop-button:hover { background: color-mix(in srgb, var(--color-text) 4%, transparent); }
+.stop-city { font-family: var(--font-heading); font-weight: var(--font-heading-weight); }
+.stop-cost { font-family: var(--font-heading); font-weight: var(--font-heading-weight); }
+.stop-tags { display: flex; gap: var(--space-2); justify-content: flex-end; }
+
+/* — actividades — */
+.act-group { border-bottom: 2px solid var(--color-divider); margin-bottom: var(--space-4); }
+.act-group-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--color-surface);
+}
+.act-group-head h4 { margin: 0; }
+.act-count {
+  font-family: var(--font-heading);
+  font-weight: var(--font-heading-weight);
+  font-size: 13px;
+  color: var(--color-accent);
+}
+.act-row {
+  display: grid;
+  grid-template-columns: 2fr 1.2fr 0.8fr 0.8fr 0.8fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-top: 1px solid var(--color-divider);
+}
+.act-open {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+}
+.act-name { font-family: var(--font-heading); font-weight: var(--font-heading-weight); }
+.act-toggles { display: flex; gap: var(--space-2); justify-content: flex-end; }
+
+/* — transportes — */
+.link-button {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
+  color: var(--color-accent);
+  text-align: left;
+}
+.table-scroll { overflow-x: auto; }
+
+/* — presupuesto — */
+.totals { display: flex; border: 1px solid var(--color-divider); margin-bottom: var(--space-4); }
+.total-cell { flex: 1; padding: var(--space-4); border-right: 1px solid var(--color-divider); }
+.total-cell:last-child { border-right: 0; }
+.total-label {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-neutral-600);
+}
+.total-value {
+  font-family: var(--font-heading);
+  font-weight: var(--font-heading-weight);
+  font-size: 32px;
+  line-height: 1.1;
+}
+.total-value.accent { color: var(--color-accent); }
+.progress { height: 10px; background: var(--color-neutral-200); }
+.progress-fill { height: 100%; background: var(--color-accent); }
+.progress-legend { display: flex; justify-content: space-between; margin: var(--space-1) 0 var(--space-6); font-size: 12px; }
+.panels { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); margin-bottom: var(--space-6); }
+.panel h4 { margin: 0 0 var(--space-3); }
+.bucket {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-divider);
+}
+.method-hint { margin: 0 0 var(--space-2); }
+/* Medio de pago: nombre y total; debajo, pagado y pendiente. */
+.method-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: var(--space-3);
+  align-items: baseline;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-divider);
+}
+.method-split { grid-column: 1 / -1; font-size: 13px; }
+.bucket-bar { grid-column: 1 / -1; height: var(--space-1); background: var(--color-neutral-200); }
+.bucket-bar-fill { height: 100%; background: var(--color-accent); }
+
+.backup { margin-top: auto; padding: var(--space-3); border-top: 2px solid var(--color-divider); }
+.backup-input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.backup-confirm { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-2); }
+.backup-confirm p { margin: 0; }
+
+/* — listas de gestión dentro de un drawer (categorías, medios de pago) — */
+.manager-list {
+  margin-top: var(--space-4);
+  border-top: 2px solid var(--color-divider);
+  padding-top: var(--space-3);
+}
+.manager-list h6 { margin: 0 0 var(--space-2); }
+.manager-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-divider);
+}
+
+/* — desglose desplegable del presupuesto — */
+.bucket-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  color: var(--color-text);
+}
+.bucket-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.bucket-detail {
+  grid-column: 1 / -1;
+  padding: var(--space-2) 0 var(--space-3) var(--space-4);
+  border-left: 2px solid var(--color-divider);
+  margin-bottom: var(--space-2);
+}
+.bucket-detail-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+}
+
+/* — Cuentas — */
+.account-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-divider);
+}
+/* Liquidación: fecha, personas, monto, nota y acciones. */
+.settlement-row { grid-template-columns: auto 2fr 1fr 1fr auto; }
+.balance-in-favor { color: var(--color-accent-800); }
+/* Separación entre bloques de Cuentas; los botones no se estiran en la grilla. */
+.accounts .panel + .panel { margin-top: var(--space-6); }
+.account-row > button { justify-self: start; }
+
+.error-detail {
+  margin: 0;
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border-left: 2px solid var(--color-danger);
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+/* — notas — */
+.note-list { border: 2px solid var(--color-divider); }
+.note-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--color-divider);
+}
+.note-row:last-child { border-bottom: none; }
+.note-bullet { flex: none; color: var(--color-accent); font-size: 18px; line-height: 1.4; }
+.note-text { flex: 1; margin: 0; white-space: pre-wrap; }
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border: 1px solid var(--color-divider);
+  background: transparent;
+  cursor: pointer;
+  color: var(--color-neutral-700);
+}
+.icon-button:hover { border-color: var(--color-accent); color: var(--color-accent); }
+
+/* — sidebar como panel deslizable en mobile — */
+.sidebar-toggle { display: none; }
+.sidebar-backdrop { display: none; }
+
+/* — compartir viaje — */
+.member-list { display: flex; flex-direction: column; gap: var(--space-2); }
+.member-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: var(--space-2) var(--space-3); border: 1px solid var(--color-divider); border-radius: var(--radius-md);
+}
+
+/* — check list — */
+.checklist-cat { border: 2px solid var(--color-divider); margin-bottom: var(--space-6); }
+.checklist-cat h4 { margin: 0; padding: var(--space-3); border-bottom: 2px solid var(--color-divider); }
+.checklist-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-divider);
+}
+.checklist-row-name { flex: 1; }
+
+/* — calendario — */
+.cal-grid-head {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  border: 2px solid var(--color-divider);
+  border-bottom: none;
+}
+.cal-weekday {
+  padding: var(--space-2) var(--space-3);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-neutral-600);
+  border-bottom: 2px solid var(--color-divider);
+  border-right: 1px solid var(--color-divider);
+}
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); border-left: 2px solid var(--color-divider); }
+.cal-cell {
+  min-height: 170px;
+  padding: var(--space-3);
+  border-right: 1px solid var(--color-divider);
+  border-bottom: 1px solid var(--color-divider);
+  display: flex;
+  flex-direction: column;
+}
+.cal-cell-empty { background: var(--color-surface); }
+.cal-cell-head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-1); }
+.cal-cell-place {
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-neutral-600);
+  font-weight: 600;
+}
+.cal-cell-day { font-family: var(--font-heading); font-weight: var(--font-heading-weight); font-size: 15px; }
+.cal-chip {
+  margin-top: var(--space-1);
+  background: var(--color-accent);
+  color: var(--color-bg);
+  font-size: 9.5px;
+  font-weight: 600;
+  padding: 2px var(--space-1);
+}
+.cal-chip-ground {
+  margin-top: var(--space-1);
+  display: flex;
+  gap: var(--space-1);
+  background: var(--color-surface);
+  border: 1px solid var(--color-neutral-400);
+  padding: 2px var(--space-1);
+  font-size: 9.5px;
+}
+.cal-activity {
+  margin-top: var(--space-1);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  background: var(--color-accent-100);
+  padding: 2px var(--space-1);
+  font-size: 9.5px;
+  color: var(--color-accent-800);
+}
+.cal-note {
+  margin-top: var(--space-1);
+  display: flex;
+  gap: var(--space-1);
+  align-items: flex-start;
+  font-size: 11px;
+  color: var(--color-neutral-700);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+}
+/* Etiqueta de color opcional (ver DayNote.color) — un fondo pastel detrás
+   del texto de la nota, mismo tono navy encima que el resto de los rellenos
+   del tema. Un poco de padding para que el color se lea como etiqueta, no
+   como texto pegado al borde. */
+.cal-note-peach { background: var(--color-accent-200); padding: 2px var(--space-1); color: var(--color-text); }
+.cal-note-sage { background: var(--color-note-sage); padding: 2px var(--space-1); color: var(--color-text); }
+.cal-note-sky { background: var(--color-note-sky); padding: 2px var(--space-1); color: var(--color-text); }
+.cal-note-lilac { background: var(--color-note-lilac); padding: 2px var(--space-1); color: var(--color-text); }
+
+/* Selector de color de una nota — mismos tokens que las etiquetas .cal-note-*. */
+.swatch-row { display: flex; gap: var(--space-2); }
+.swatch {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 2px solid var(--color-divider);
+  cursor: pointer;
+}
+.swatch:hover { border-color: var(--color-accent-700); }
+.swatch.is-selected { border-color: var(--color-text); }
+.swatch-none { background: var(--color-neutral-200); }
+.swatch-peach { background: var(--color-accent-200); }
+.swatch-sage { background: var(--color-note-sage); }
+.swatch-sky { background: var(--color-note-sky); }
+.swatch-lilac { background: var(--color-note-lilac); }
+.cal-note:hover { color: var(--color-text); }
+.cal-add-note {
+  margin-top: var(--space-1);
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 10px;
+  color: var(--color-neutral-400);
+}
+.cal-add-note:hover { color: var(--color-accent); }
+.cal-hotel {
+  margin-top: auto;
+  padding-top: var(--space-2);
+  font-size: 10px;
+  color: var(--color-neutral-600);
+  display: flex;
+  gap: var(--space-1);
+  align-items: baseline;
+}
+
+.offline-banner {
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 2px solid var(--color-divider);
+  background: var(--color-surface);
+  font-size: 12px;
+  text-align: center;
+}
+
+/* Aviso de versión nueva de la PWA: mismo lugar y estilo que el toast. Va
+   último en el DOM (App), así queda por encima sin z-index. */
+.update-banner {
+  position: fixed;
+  left: 50%;
+  bottom: var(--space-6);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 2px solid var(--color-divider);
+  box-shadow: var(--shadow-md);
+}
+
+/* ---- Mapa ---- */
+/* `isolation` encierra los z-index internos de Leaflet (400–1000) en el
+   contenedor. El contenedor en sí queda posicionado (Leaflet le pone
+   `position: relative`), por eso la capa del sidebar mobile lleva la única
+   excepción a "sin z-index" (ver el bloque @media del final). */
+.map-canvas {
+  height: 100%;
+  min-height: 480px;
+  isolation: isolate;
+  border: 2px solid var(--color-divider);
+}
+.map-canvas.leaflet-container { font-family: var(--font-body); background: var(--color-surface); }
+.map-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-accent);
+  color: var(--color-text);
+  border: 2px solid var(--color-text);
+  font-family: var(--font-heading);
+  font-weight: var(--font-heading-weight);
+  font-size: 13px;
+  line-height: 1;
+}
+.map-canvas .leaflet-popup-content-wrapper,
+.map-canvas .leaflet-popup-tip { border-radius: 0; box-shadow: none; border: 2px solid var(--color-text); }
+.map-popup { display: grid; gap: var(--space-1); font-size: 12px; }
+.map-popup-title { font-family: var(--font-heading); font-weight: var(--font-heading-weight); font-size: 14px; }
+
+.map-layout { display: grid; grid-template-columns: 1fr 320px; gap: var(--space-6); min-height: 70vh; }
+.map-frame { display: flex; flex-direction: column; }
+.map-frame .map-canvas { flex: 1; }
+.map-stops { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--color-divider); }
+.map-stops-item { border-bottom: 2px solid var(--color-divider); padding: var(--space-3) 0; }
+.map-stop {
+  display: grid;
+  gap: var(--space-1);
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.map-stop:hover .map-stop-name { color: var(--color-accent-800); }
+.map-stop-name { font-family: var(--font-heading); font-weight: var(--font-heading-weight); font-size: 14px; }
+.map-stop .text-muted { font-size: 12px; }
+.map-stop-status { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); font-size: 12px; }
+
+/* — formulario del viaje: lista de personas — */
+.person-list { border: 0; padding: 0; margin: 0 0 var(--space-3); }
+.person-row { display: flex; gap: var(--space-2); align-items: center; margin-bottom: var(--space-2); }
+.person-row .input { flex: 1; }
+
+@media (max-width: 767px) {
+  /* Única excepción a "sin z-index": el sidebar mobile es una capa fija que
+     viene antes de <main> en el DOM, así que cualquier contenido posicionado
+     de la pantalla (el mapa de Leaflet) la taparía por orden de pintado.
+     Reordenar el DOM cambiaría el orden de foco del teclado. */
+  .sidebar-toggle, .sidebar, .sidebar-backdrop { z-index: 1; }
+  /* Mismo nivel para lo que se abre encima (drawer, toast, aviso de versión):
+     con igual z-index gana el orden del DOM, y estos van después del botón ☰,
+     así que el botón ya no tapa el título del formulario. */
+  .drawer-backdrop, .toast, .update-banner { z-index: 1; }
+  .sidebar-toggle {
+    display: flex;
+    position: fixed;
+    top: var(--space-3);
+    left: var(--space-3);
+    width: 40px;
+    height: 40px;
+    background: var(--color-surface);
+  }
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 264px;
+    max-width: 85vw;
+    overflow-y: auto;
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+  }
+  .sidebar.is-open { transform: translateX(0); }
+  .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: color-mix(in srgb, var(--color-neutral-900) 50%, transparent);
+  }
+  .sidebar-toggle ~ .app-main { padding-top: 56px; }
+  .cal-grid-head { display: none; }
+  .cal-grid { grid-template-columns: 1fr; }
+  .cal-cell-blank { display: none; }
+  .cal-cell { min-height: 0; }
+
+  .stat-row { flex-wrap: wrap; width: 100%; }
+  .stat { width: 50%; border-bottom: 1px solid var(--color-divider); }
+
+  .segment { grid-template-columns: 1fr; }
+  .stop-button { grid-template-columns: 1fr; }
+  .act-row { grid-template-columns: 1fr; row-gap: var(--space-1); }
+  .panels { grid-template-columns: 1fr; }
+  .bucket { grid-template-columns: 1fr; row-gap: var(--space-1); }
+  .bucket-detail-row { grid-template-columns: 1fr; row-gap: var(--space-1); }
+  .account-row, .settlement-row { grid-template-columns: 1fr; row-gap: var(--space-1); }
+
+  .section-head { flex-wrap: wrap; }
+  .row-actions { flex-wrap: wrap; margin-left: 0; }
+
+  .totals { display: block; }
+  .total-cell { border-right: 0; border-bottom: 1px solid var(--color-divider); }
+  .total-cell:last-child { border-bottom: 0; }
+
+  .table-scroll .table { min-width: max-content; }
+
+  .update-banner { width: calc(100% - 2 * var(--space-4)); flex-wrap: wrap; }
+
+  .map-layout { grid-template-columns: 1fr; }
+  .map-canvas { min-height: 60vh; }
+}

@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+*.local
+.DS_Store
+*.zip
+*.tsbuildinfo
+.claude/launch.json
+firestore-debug.log
+ui-debug.log
+firebase-debug.log
+.firebase/

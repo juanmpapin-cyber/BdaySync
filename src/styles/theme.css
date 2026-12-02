@@ -1,0 +1,51 @@
+/* Tema provisorio de BdaySync: neutro gris/azul.
+ *
+ * Se carga DESPUÉS de modernist.css y app.css y solo redefine tokens. La
+ * identidad visual definitiva (colores, íconos, imágenes) se decide en un
+ * paso de diseño posterior; este archivo es el que se reemplaza.
+ * El azul (#1d4ed8) da más de 6:1 sobre el fondo claro, así que sirve tanto
+ * de relleno como de color de texto.
+ */
+
+:root {
+  --color-bg: #f8fafc;
+  --color-surface: #eef2f7;
+  --color-text: #0f172a;
+  --color-accent: #1d4ed8;
+  --color-accent-2: #3b82f6;
+  --color-divider: color-mix(in srgb, #0f172a 30%, transparent);
+
+  --color-accent-100: #eff6ff;
+  --color-accent-200: #dbeafe;
+  --color-accent-300: #bfdbfe;
+  --color-accent-400: #93c5fd;
+  --color-accent-500: #3b82f6;
+  --color-accent-600: #1d4ed8;
+  --color-accent-700: #1e40af;
+  --color-accent-800: #1e3a8a;
+  --color-accent-900: #172554;
+
+  --color-accent-2-100: #eff6ff;
+  --color-accent-2-200: #dbeafe;
+  --color-accent-2-300: #bfdbfe;
+  --color-accent-2-400: #93c5fd;
+  --color-accent-2-500: #60a5fa;
+  --color-accent-2-600: #3b82f6;
+  --color-accent-2-700: #2563eb;
+  --color-accent-2-800: #1d4ed8;
+  --color-accent-2-900: #1e3a8a;
+
+  --color-neutral-100: #f1f5f9;
+  --color-neutral-200: #e2e8f0;
+  --color-neutral-300: #cbd5e1;
+  --color-neutral-400: #94a3b8;
+  --color-neutral-500: #64748b;
+  --color-neutral-600: #475569;
+  --color-neutral-700: #334155;
+  --color-neutral-800: #1e293b;
+  --color-neutral-900: #0f172a;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+}
