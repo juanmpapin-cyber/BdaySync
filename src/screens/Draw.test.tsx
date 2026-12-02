@@ -1,0 +1,123 @@
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+import { copy } from '../copy/es';
+import { makeCelebration, makePerson, makeTeam } from '../test/factories';
+import { renderAt, setupStores } from '../test/renderWithStores';
+import { Draw } from './Draw';
+
+const teams = [makeTeam({ id: 't1', name: 'Ventas' }), makeTeam({ id: 't2', name: 'IT' })];
+const ventas = [
+  makePerson({ id: 'a', name: 'Ana', birthday: { month: 3, day: 1 } }),
+  makePerson({ id: 'b', name: 'Beto', birthday: { month: 4, day: 1 } }),
+  makePerson({ id: 'c', name: 'Caro', birthday: { month: 5, day: 1 } }),
+];
+
+async function chooseYear(year: string) {
+  await userEvent.selectOptions(screen.getByLabelText(copy.draw.year), year);
+}
+
+/** Fila cuyo cumpleañero (2.ª columna) es `name`. */
+function rowOf(container: HTMLElement, name: string): HTMLElement {
+  const row = within(container).getAllByRole('row')
+    .find((r) => (r as HTMLTableRowElement).cells[1]?.textContent === name);
+  if (row === undefined) throw new Error(`No hay fila para ${name}`);
+  return row;
+}
+
+function card(teamName: string): HTMLElement {
+  return screen.getByRole('region', { name: teamName });
+}
+
+describe('Sorteo', () => {
+  it('sortea con vista previa y al confirmar guarda un organizador por cumpleaños', async () => {
+    const repo = await setupStores({ teams, people: ventas });
+    renderAt(<Draw />);
+    await chooseYear('2027');
+    expect(within(card('Ventas')).getByText(copy.draw.statusNone)).toBeInTheDocument();
+    await userEvent.click(within(card('Ventas')).getByRole('button', { name: copy.draw.drawButton }));
+    const preview = screen.getByRole('dialog');
+    expect(within(preview).queryByText(copy.home.noOrganizer)).not.toBeInTheDocument();
+    await userEvent.click(within(preview).getByRole('button', { name: copy.draw.confirm }));
+    const saved = await repo.listCelebrations(2027);
+    expect(saved).toHaveLength(3);
+    for (const c of saved) {
+      expect(c.organizerId).toBeDefined();
+      expect(c.organizerId).not.toBe(c.personId);
+    }
+    expect(within(card('Ventas')).getByText(copy.draw.statusDone)).toBeInTheDocument();
+  });
+
+  it('"Cambiar" solo ofrece personas del mismo equipo que no sean el cumpleañero', async () => {
+    await setupStores({
+      teams,
+      people: [...ventas, makePerson({ id: 'x', name: 'Xavi', teamId: 't2' }),
+        makePerson({ id: 'n', name: 'Nora', excludedFromOrganizing: true })],
+      celebrations: [makeCelebration({ personId: 'a', personName: 'Ana', date: '2027-03-01', organizerId: 'b', organizerName: 'Beto' })],
+    });
+    renderAt(<Draw />);
+    await chooseYear('2027');
+    const row = within(card('Ventas')).getByText('Ana').closest('tr') as HTMLElement;
+    await userEvent.click(within(row).getByRole('button', { name: copy.draw.change }));
+    const select = within(screen.getByRole('dialog')).getByLabelText(copy.draw.organizer);
+    const labels = within(select).getAllByRole('option').map((o) => o.textContent ?? '');
+    expect(labels.some((l) => l.includes('Beto'))).toBe(true);
+    expect(labels.some((l) => l.includes('Caro'))).toBe(true);
+    expect(labels.some((l) => l.includes('Ana'))).toBe(false);
+    expect(labels.some((l) => l.includes('Xavi'))).toBe(false);
+    expect(labels.some((l) => l.includes('Nora'))).toBe(false);
+  });
+
+  it('cambiar el organizador lo guarda como manual', async () => {
+    const repo = await setupStores({
+      teams,
+      people: ventas,
+      celebrations: [makeCelebration({ personId: 'a', personName: 'Ana', date: '2027-03-01', organizerId: 'b', organizerName: 'Beto' })],
+    });
+    renderAt(<Draw />);
+    await chooseYear('2027');
+    const row = within(card('Ventas')).getByText('Ana').closest('tr') as HTMLElement;
+    await userEvent.click(within(row).getByRole('button', { name: copy.draw.change }));
+    await userEvent.selectOptions(within(screen.getByRole('dialog')).getByLabelText(copy.draw.organizer), 'c');
+    await userEvent.click(screen.getByRole('button', { name: copy.drawer.save }));
+    expect((await repo.listCelebrations(2027))[0]).toMatchObject({ organizerId: 'c', assignment: 'manual' });
+    expect(within(card('Ventas')).getByText(copy.draw.manual)).toBeInTheDocument();
+  });
+
+  it('oculta el organizador del cumpleaños propio en la vista previa y en el listado', async () => {
+    const people = [...ventas, makePerson({ id: 'yo', name: 'Admin', email: 'admin@x.com', birthday: { month: 6, day: 1 } })];
+    await setupStores({ teams, people });
+    renderAt(<Draw />);
+    await chooseYear('2027');
+    await userEvent.click(within(card('Ventas')).getByRole('button', { name: copy.draw.drawButton }));
+    const preview = screen.getByRole('dialog');
+    const ownPreviewRow = rowOf(preview, 'Admin');
+    expect(ownPreviewRow).toHaveTextContent(copy.home.ownHidden);
+    for (const n of ['Ana', 'Beto', 'Caro']) expect(ownPreviewRow).not.toHaveTextContent(n);
+    await userEvent.click(within(preview).getByRole('button', { name: copy.draw.confirm }));
+    const ownRow = rowOf(card('Ventas'), 'Admin');
+    expect(ownRow).toHaveTextContent(copy.home.ownHidden);
+    for (const n of ['Ana', 'Beto', 'Caro']) expect(ownRow).not.toHaveTextContent(n);
+    expect(within(ownRow).queryByRole('button', { name: copy.draw.change })).not.toBeInTheDocument();
+  });
+
+  it('avisa cuando nadie puede organizar un cumpleaños', async () => {
+    await setupStores({ teams, people: [makePerson({ id: 'solo', name: 'Sola', teamId: 't2' })] });
+    renderAt(<Draw />);
+    await chooseYear('2027');
+    await userEvent.click(within(card('IT')).getByRole('button', { name: copy.draw.drawButton }));
+    expect(within(screen.getByRole('dialog')).getByText(copy.draw.warnNoOrganizer('Sola'))).toBeInTheDocument();
+  });
+
+  it('volver a sortear muestra la advertencia sobre las manuales', async () => {
+    await setupStores({
+      teams,
+      people: ventas,
+      celebrations: [makeCelebration({ personId: 'a', personName: 'Ana', date: '2027-03-01', organizerId: 'b', organizerName: 'Beto' })],
+    });
+    renderAt(<Draw />);
+    await chooseYear('2027');
+    await userEvent.click(within(card('Ventas')).getByRole('button', { name: copy.draw.redrawButton }));
+    expect(within(screen.getByRole('dialog')).getByText(copy.draw.redrawWarning)).toBeInTheDocument();
+  });
+});
