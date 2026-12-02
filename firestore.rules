@@ -1,0 +1,52 @@
+rules_version = '2';
+// Seguridad de BdaySync. Ver docs/superpowers/specs/2026-12-02-bdaysync-design.md §9.
+// El acceso sale de access/{email}: role 'admin' gestiona todo; 'member'
+// (personas con email) lee personas/equipos/ajustes y solo las celebraciones
+// que organiza, donde puede tocar únicamente la colecta.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null && request.auth.token.email != null;
+    }
+    function email() {
+      return request.auth.token.email.lower();
+    }
+    function accessPath() {
+      return /databases/$(database)/documents/access/$(email());
+    }
+    function isMember() {
+      return signedIn() && exists(accessPath());
+    }
+    function isAdmin() {
+      return isMember() && get(accessPath()).data.role == 'admin';
+    }
+    function organizes(data) {
+      return isMember() && data.get('organizerEmail', '') == email();
+    }
+
+    match /access/{accessEmail} {
+      allow read: if signedIn() && (accessEmail == email() || isAdmin());
+      allow write: if isAdmin();
+    }
+    match /settings/{id} {
+      allow read: if isMember();
+      allow write: if isAdmin();
+    }
+    match /teams/{id} {
+      allow read: if isMember();
+      allow write: if isAdmin();
+    }
+    match /people/{id} {
+      allow read: if isMember();
+      allow write: if isAdmin();
+    }
+    match /celebrations/{id} {
+      allow read: if isAdmin() || organizes(resource.data);
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (
+        organizes(resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['collection', 'updatedAt'])
+      );
+    }
+  }
+}
