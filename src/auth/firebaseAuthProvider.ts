@@ -1,5 +1,6 @@
 import {
-  GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut as firebaseSignOut, type Auth, type User,
+  GoogleAuthProvider, isSignInWithEmailLink, onAuthStateChanged, sendSignInLinkToEmail, signInWithEmailLink,
+  signInWithPopup, signOut as firebaseSignOut, type Auth, type User,
 } from 'firebase/auth';
 import type { AppUser, AuthProvider } from './authProvider';
 
@@ -15,6 +16,16 @@ export function createFirebaseAuthProvider(auth: Auth): AuthProvider {
     },
     async signInWithGoogle() {
       await signInWithPopup(auth, new GoogleAuthProvider());
+    },
+    async sendSignInLink(email) {
+      // El link vuelve al inicio de la app, que detecta el código y completa el ingreso.
+      await sendSignInLinkToEmail(auth, email, { url: `${window.location.origin}/`, handleCodeInApp: true });
+    },
+    isSignInLink(url) {
+      return isSignInWithEmailLink(auth, url);
+    },
+    async completeSignInLink(email, url) {
+      await signInWithEmailLink(auth, email, url);
     },
     async signOut() {
       await firebaseSignOut(auth);

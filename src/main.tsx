@@ -30,7 +30,7 @@ useSessionStore.subscribe((state, prev) => {
   if (state.role === 'admin') void useDataStore.getState().loadAdmin().then(() => useDataStore.getState().loadMine(email));
   else if (state.role === 'member') void useDataStore.getState().loadMine(email);
 });
-useAuthStore.getState().configureProvider(createFirebaseAuthProvider(auth));
+useAuthStore.getState().configureProvider(createFirebaseAuthProvider(auth), window.location.href);
 
 const root = document.getElementById('root');
 if (!root) throw new Error('No existe #root en index.html');

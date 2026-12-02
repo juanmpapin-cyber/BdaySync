@@ -153,3 +153,11 @@
 @media print {
   .mascot { display: none; }
 }
+
+/* — ingreso con link por email — */
+.login-or { margin: var(--space-3) 0; color: var(--color-neutral-600); }
+.login-email { display: flex; flex-direction: column; gap: var(--space-1); text-align: left; }
+.login-email label { font-size: 12px; }
+.login-email-row { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.login-email-row .input { flex: 1 1 14rem; }
+.login-sent p { margin: 0 0 var(--space-2); }

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AppUser, AuthProvider } from '../auth/authProvider';
-import { useAuthStore } from './authStore';
+import { EMAIL_FOR_LINK_KEY, useAuthStore } from './authStore';
 import { copy } from '../copy/es';
 
 function makeFakeProvider(): AuthProvider & { emit(user: AppUser | null): void } {
@@ -12,6 +12,9 @@ function makeFakeProvider(): AuthProvider & { emit(user: AppUser | null): void }
     },
     signInWithGoogle: vi.fn(async () => {}),
     signOut: vi.fn(async () => {}),
+    sendSignInLink: vi.fn(async () => {}),
+    isSignInLink: vi.fn((url: string) => url.includes('oobCode=')),
+    completeSignInLink: vi.fn(async () => {}),
     emit(user) {
       listener?.(user);
     },
@@ -20,7 +23,8 @@ function makeFakeProvider(): AuthProvider & { emit(user: AppUser | null): void }
 
 describe('authStore', () => {
   beforeEach(() => {
-    useAuthStore.setState({ provider: makeFakeProvider(), user: null, status: 'loading', error: null });
+    useAuthStore.setState({ provider: makeFakeProvider(), user: null, status: 'loading', error: null, linkSentTo: null, linkStatus: 'idle' });
+    localStorage.clear();
   });
 
   it('arranca en loading hasta que el proveedor informa el usuario', () => {
@@ -103,5 +107,70 @@ describe('authStore', () => {
     // El listener de A debe estar desuscrito: emitir con A no debe cambiar el estado
     providerA.emit({ email: 'changed@example.com', displayName: 'Changed', photoURL: null });
     expect(useAuthStore.getState().user).toEqual(userB);
+  });
+
+  describe('link por email', () => {
+    const LINK = 'https://bdaysynch.web.app/?apiKey=x&oobCode=abc&mode=signIn';
+
+    it('envía el link con el email normalizado y lo recuerda en el dispositivo', async () => {
+      const provider = makeFakeProvider();
+      useAuthStore.getState().configureProvider(provider, 'https://bdaysynch.web.app/');
+      await useAuthStore.getState().sendLink('  Ana@Oficina.com ');
+      expect(provider.sendSignInLink).toHaveBeenCalledWith('ana@oficina.com');
+      expect(useAuthStore.getState().linkSentTo).toBe('ana@oficina.com');
+      expect(localStorage.getItem(EMAIL_FOR_LINK_KEY)).toBe('ana@oficina.com');
+    });
+
+    it('rechaza un email inválido sin llamar al proveedor', async () => {
+      const provider = makeFakeProvider();
+      useAuthStore.getState().configureProvider(provider, 'https://bdaysynch.web.app/');
+      await useAuthStore.getState().sendLink('no-es-mail');
+      expect(provider.sendSignInLink).not.toHaveBeenCalled();
+      expect(useAuthStore.getState().error).toBe(copy.login.invalidEmail);
+    });
+
+    it('si el envío falla muestra un error', async () => {
+      const provider = makeFakeProvider();
+      provider.sendSignInLink = vi.fn(async () => { throw new Error('cuota'); });
+      useAuthStore.getState().configureProvider(provider, 'https://bdaysynch.web.app/');
+      await useAuthStore.getState().sendLink('ana@x.com');
+      expect(useAuthStore.getState().error).toBe(copy.login.linkSendError);
+      expect(useAuthStore.getState().linkSentTo).toBeNull();
+    });
+
+    it('al abrir el link en el mismo dispositivo completa el ingreso solo', async () => {
+      localStorage.setItem(EMAIL_FOR_LINK_KEY, 'ana@x.com');
+      const provider = makeFakeProvider();
+      useAuthStore.getState().configureProvider(provider, LINK);
+      await vi.waitFor(() => expect(provider.completeSignInLink).toHaveBeenCalledWith('ana@x.com', LINK));
+      await vi.waitFor(() => expect(useAuthStore.getState().linkStatus).toBe('idle'));
+      expect(localStorage.getItem(EMAIL_FOR_LINK_KEY)).toBeNull();
+    });
+
+    it('en otro dispositivo pide el email y después completa', async () => {
+      const provider = makeFakeProvider();
+      useAuthStore.getState().configureProvider(provider, LINK);
+      expect(useAuthStore.getState().linkStatus).toBe('needsEmail');
+      expect(provider.completeSignInLink).not.toHaveBeenCalled();
+      await useAuthStore.getState().completeLink('Ana@x.com');
+      expect(provider.completeSignInLink).toHaveBeenCalledWith('ana@x.com', LINK);
+      expect(useAuthStore.getState().linkStatus).toBe('idle');
+    });
+
+    it('si el link venció avisa y vuelve al ingreso normal', async () => {
+      const provider = makeFakeProvider();
+      provider.completeSignInLink = vi.fn(async () => { throw new Error('expired'); });
+      useAuthStore.getState().configureProvider(provider, LINK);
+      await useAuthStore.getState().completeLink('ana@x.com');
+      expect(useAuthStore.getState().error).toBe(copy.login.linkError);
+      expect(useAuthStore.getState().linkStatus).toBe('idle');
+    });
+
+    it('una URL normal no dispara nada', () => {
+      const provider = makeFakeProvider();
+      useAuthStore.getState().configureProvider(provider, 'https://bdaysynch.web.app/');
+      expect(useAuthStore.getState().linkStatus).toBe('idle');
+      expect(provider.completeSignInLink).not.toHaveBeenCalled();
+    });
   });
 });
