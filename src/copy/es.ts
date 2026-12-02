@@ -26,4 +26,14 @@ export const copy = {
     offline: 'Sin conexión · los cambios se guardan y se sincronizan al volver',
     writeRejected: 'No se pudo guardar un cambio en el servidor. Recarga para ver el estado real.',
   },
+  teams: {
+    hasPeople: 'Mueve o elimina a sus personas primero.',
+  },
+  draw: {
+    invalidOrganizer: 'Solo puede organizar alguien del mismo equipo que pueda organizar, y nunca el propio cumpleañero.',
+  },
+  settings: {
+    lastAdmin: 'Tiene que quedar al menos un administrador.',
+    cannotRemoveSelf: 'No puedes quitarte a ti mismo como administrador.',
+  },
 };
