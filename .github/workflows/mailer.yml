@@ -1,0 +1,38 @@
+name: Mails (asignaciones y recordatorios)
+
+# Corre cada hora de 7 a 21 de Argentina (UTC-3 → 10 a 00 UTC), en el minuto 7
+# para esquivar la congestión de las :00. También se puede correr a mano desde
+# la pestaña "Actions" (botón "Run workflow"), con la opción de simular.
+on:
+  schedule:
+    - cron: '7 10-23 * * *'
+    - cron: '7 0 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Simular (no manda ni marca nada)'
+        type: boolean
+        default: false
+
+# Nunca dos pasadas a la vez: evita mandar el mismo mail dos veces.
+concurrency:
+  group: mailer
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run mailer
+        env:
+          FIREBASE_MAILER_SA: ${{ secrets.FIREBASE_MAILER_SA }}
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          MAIL_FROM_EMAIL: ${{ secrets.MAIL_FROM_EMAIL }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '' }}

@@ -35,3 +35,27 @@ npm run build
 2. **Personas:** cargar a cada persona con su cumpleaños (día y mes), equipo y email (opcional, para que pueda entrar). Marcas: *excluida de participar* (no se le festeja, no organiza, no aporta) y *excluida de organizar* (se le festeja y aporta).
 3. **Sorteo:** elegir el año y sortear cada equipo. Se ve una vista previa antes de confirmar. "Completar" asigna solo lo que falta; "Volver a sortear" reasigna los cumpleaños futuros sorteados y respeta los cambios manuales.
 4. **Mis cumpleaños:** cada organizador arma la lista de aportantes (toda la oficina menos el cumpleañero), marca quién pagó y carga el regalo.
+
+## Mails
+
+BdaySync manda mails solo a los organizadores:
+
+- **Asignación:** en Sorteo, el botón **"Enviar emails (N)"** de cada equipo deja un pedido en cola. Cada organizador recibe un mail con todos sus cumpleaños de ese equipo y año. Si después cambia algo, solo se les avisa a quienes les cambió la lista.
+- **Recordatorios:** 20 y 7 días antes de cada cumpleaños, una sola vez cada uno. Solo salen si el organizador ya recibió el mail de asignación.
+
+Los envía la tarea programada `.github/workflows/mailer.yml`, que corre cada hora de 7 a 21 (hora de Argentina), usando Brevo (plan gratis). El código está en `mailer/main.ts` y `src/mailer/`. Mientras falten los secrets, la tarea corre igual pero no manda nada.
+
+### Configuración (una sola vez)
+
+1. **Brevo:** crear una cuenta gratis en brevo.com.
+   - En **Senders, domains & dedicated IPs → Senders**, agregar y verificar el email remitente.
+   - En **SMTP & API → API Keys**, crear una clave.
+2. **Cuenta de servicio de Firebase para leer y marcar los cumpleaños:**
+   - Ir a Google Cloud Console → IAM y administración → Cuentas de servicio, en el proyecto `bdaysynch`.
+   - Crear una cuenta `bdaysync-mailer` con el rol **Cloud Datastore User**.
+   - En la pestaña **Claves**, elegir **Agregar clave → JSON**.
+3. **Secrets en GitHub:** en Settings → Secrets and variables → Actions → New repository secret, cargar:
+   - `BREVO_API_KEY`: la clave de Brevo.
+   - `MAIL_FROM_EMAIL`: el remitente verificado.
+   - `FIREBASE_MAILER_SA`: el contenido completo del JSON.
+4. **Probar:** en Actions → "Mails (asignaciones y recordatorios)" → Run workflow, con **Simular** tildado. El registro muestra qué mails mandaría.

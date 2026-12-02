@@ -98,4 +98,12 @@ describe('firestore.rules', () => {
     const db = testEnv.authenticatedContext('u-ana', { email: 'Member@X.com' }).firestore();
     await assertSucceeds(getDoc(doc(db, 'people/p1')));
   });
+
+  it('solo un admin crea, lee y borra pedidos de mails; un member no', async () => {
+    const req = { id: '2027_t1', teamId: 't1', year: 2027, requestedAt: 'x', requestedBy: ADMIN };
+    await assertSucceeds(setDoc(doc(as(ADMIN), 'mailRequests/2027_t1'), req));
+    await assertSucceeds(getDocs(collection(as(ADMIN), 'mailRequests')));
+    await assertFails(setDoc(doc(as(ORG), 'mailRequests/2027_t2'), { ...req, id: '2027_t2' }));
+    await assertFails(getDocs(collection(as(ORG), 'mailRequests')));
+  });
 });

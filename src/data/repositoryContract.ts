@@ -71,6 +71,14 @@ export function describeRepositoryContract(name: string, create: () => Promise<B
       expect(stored).toEqual({ ...cel, collection, updatedAt: '2027-01-01T00:00:00.000Z' });
     });
 
+    it('los pedidos de mails se guardan y se borran', async () => {
+      const req = { id: '2026_t1', teamId: 't1', year: 2026, requestedAt: '2026-12-02T10:00:00.000Z', requestedBy: 'a@x.com' };
+      await repo.commit([{ op: 'put', collection: 'mailRequests', doc: req }]);
+      expect(await repo.listMailRequests()).toEqual([req]);
+      await repo.commit([{ op: 'delete', collection: 'mailRequests', id: req.id }]);
+      expect(await repo.listMailRequests()).toEqual([]);
+    });
+
     it('getAccess de un email inexistente da null', async () => {
       expect(await repo.getAccess('nadie@x.com')).toBeNull();
     });

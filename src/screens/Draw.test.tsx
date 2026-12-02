@@ -224,3 +224,30 @@ describe('Borrar sorteo', () => {
     expect(await repo.listCelebrations(2026)).toHaveLength(3);
   });
 });
+
+describe('Enviar emails', () => {
+  const people = [
+    makePerson({ id: 'a', name: 'Ana', email: 'ana@x.com', birthday: { month: 12, day: 10 } }),
+    makePerson({ id: 'b', name: 'Beto', email: 'beto@x.com', birthday: { month: 12, day: 20 } }),
+  ];
+  const cels = [
+    makeCelebration({ personId: 'a', personName: 'Ana', year: 2026, date: '2026-12-10', organizerId: 'b', organizerName: 'Beto', organizerEmail: 'beto@x.com' }),
+    makeCelebration({ personId: 'b', personName: 'Beto', year: 2026, date: '2026-12-20', organizerId: 'a', organizerName: 'Ana', organizerEmail: 'ana@x.com', notifiedTo: 'ana@x.com' }),
+  ];
+
+  it('muestra cuántos avisos faltan y al tocarlo deja el pedido en cola', async () => {
+    const repo = await setupStores({ teams, people, celebrations: cels });
+    renderAt(<Draw />);
+    const c = card('Ventas');
+    await userEvent.click(within(c).getByRole('button', { name: copy.draw.sendEmails(1) }));
+    expect(await repo.listMailRequests()).toEqual([expect.objectContaining({ id: '2026_t1', teamId: 't1', year: 2026 })]);
+    expect(within(card('Ventas')).getByText(copy.draw.emailsQueued)).toBeInTheDocument();
+    expect(within(card('Ventas')).queryByRole('button', { name: copy.draw.sendEmails(1) })).not.toBeInTheDocument();
+  });
+
+  it('sin avisos pendientes no muestra el botón', async () => {
+    await setupStores({ teams, people, celebrations: cels.map((c) => ({ ...c, notifiedTo: c.organizerEmail ?? '' })) });
+    renderAt(<Draw />);
+    expect(within(card('Ventas')).queryByRole('button', { name: /Enviar emails/ })).not.toBeInTheDocument();
+  });
+});

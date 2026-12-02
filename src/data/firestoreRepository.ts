@@ -1,7 +1,7 @@
 import {
   collection, doc, getDoc, getDocs, query, updateDoc, where, writeBatch, type Firestore,
 } from 'firebase/firestore';
-import type { Access, Celebration, Person, Settings, Team } from '../domain/types';
+import type { Access, Celebration, MailRequest, Person, Settings, Team } from '../domain/types';
 import { MAX_OPS_PER_COMMIT, type BdayRepository, type WriteOp } from './repository';
 
 const SETTINGS_ID = 'general';
@@ -40,6 +40,7 @@ export function createFirestoreRepository(db: Firestore): BdayRepository {
       const snap = await getDocs(query(collection(db, 'celebrations'), where('organizerEmail', '==', email)));
       return snap.docs.map((d) => d.data() as Celebration);
     },
+    listMailRequests: () => list<MailRequest>('mailRequests'),
     async commit(ops) {
       if (ops.length > MAX_OPS_PER_COMMIT) throw new Error(`Demasiadas operaciones en un commit (${ops.length})`);
       const batch = writeBatch(db);

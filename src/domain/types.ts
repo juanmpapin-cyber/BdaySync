@@ -58,6 +58,21 @@ export interface Celebration extends Timestamps {
   assignment: 'draw' | 'manual';
   needsReview?: boolean;
   collection?: Collection;
+  /** Email del organizador al que ya se le mandó el mail de asignación. */
+  notifiedTo?: string;
+  /** A qué email se mandó cada recordatorio (si cambia el organizador, se le vuelve a mandar al nuevo). */
+  reminders?: Partial<Record<ReminderKind, string>>;
+}
+
+export type ReminderKind = 'd20' | 'd7';
+
+/** Pedido de "Enviar emails" de un equipo y año; lo procesa la tarea de GitHub (mailer/). Id: `${year}_${teamId}`. */
+export interface MailRequest {
+  id: Id;
+  teamId: Id;
+  year: number;
+  requestedAt: string;
+  requestedBy: string;
 }
 
 export interface Access {

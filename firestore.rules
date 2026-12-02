@@ -40,6 +40,11 @@ service cloud.firestore {
       allow read: if isMember();
       allow write: if isAdmin();
     }
+    // Pedidos de "Enviar emails": los crea un admin; los procesa y borra la
+    // tarea de GitHub (mailer/), que usa una cuenta de servicio y no pasa por acá.
+    match /mailRequests/{id} {
+      allow read, create, delete: if isAdmin();
+    }
     match /celebrations/{id} {
       allow read: if isAdmin() || organizes(resource.data);
       allow create, delete: if isAdmin();

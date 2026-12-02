@@ -171,6 +171,8 @@ export const copy = {
     drawButton: 'Sortear',
     fillButton: 'Completar',
     redrawButton: 'Volver a sortear',
+    sendEmails: (n: number) => `Enviar emails (${n})`,
+    emailsQueued: 'Emails en cola: se envían en menos de una hora.',
     clearButton: 'Borrar sorteo',
     clearWarning: (team: string, year: number) =>
       `Se borrarán los organizadores de los cumpleaños futuros de ${team} en ${year}, también los asignados a mano. Los que ya tienen colecta en curso se mantienen.`,

@@ -31,6 +31,7 @@ jobs:
       # Cualquier paso que falle corta el workflow: si lint o algún test
       # falla, el deploy no ocurre.
       - run: npm run lint
+      - run: npm run typecheck:mailer
       - run: npm test
 
       # Los binarios del emulador se descargan la primera vez; cachearlos

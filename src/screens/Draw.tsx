@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { copy } from '../copy/es';
+import { organizersToNotify } from '../domain/mail';
 import { isPending, pendingForYear } from '../domain/pending';
 import type { Celebration, Team } from '../domain/types';
 import { isOwnCelebration } from '../domain/visibility';
@@ -76,6 +77,8 @@ function TeamCard({ team, onDraw, onAssign }: {
   const today = useDataStore((s) => s.today)();
   const email = useSessionStore((s) => s.email);
   const clearDraw = useDataStore((s) => s.clearDraw);
+  const requestMail = useDataStore((s) => s.requestMail);
+  const mailRequests = useDataStore((s) => s.mailRequests);
   const showToast = useUiStore((s) => s.showToast);
   const [confirmingClear, setConfirmingClear] = useState(false);
 
@@ -90,6 +93,14 @@ function TeamCard({ team, onDraw, onAssign }: {
     }
   }
 
+  async function sendEmails() {
+    try {
+      await requestMail(team.id);
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : String(e));
+    }
+  }
+
   const mine = celebrations
     .filter((c) => c.year === year && c.teamId === team.id)
     .sort((a, b) => a.date.localeCompare(b.date));
@@ -99,6 +110,8 @@ function TeamCard({ team, onDraw, onAssign }: {
   const pending = missing + mine.filter((c) => c.date >= today && c.organizerId === undefined).length;
   const status = mine.length === 0 ? copy.draw.statusNone : pending > 0 ? copy.draw.statusPending(pending) : copy.draw.statusDone;
   const titleId = `team-${team.id}`;
+  const emailsQueued = mailRequests.some((r) => r.teamId === team.id && r.year === year);
+  const toNotify = organizersToNotify(celebrations, team.id, year, today).length;
 
   return (
     <section className="section" role="region" aria-labelledby={titleId}>
@@ -112,11 +125,15 @@ function TeamCard({ team, onDraw, onAssign }: {
           {mine.length === 0 ? null : (
             <Button variant="secondary" onClick={() => onDraw('redraw')}>{copy.draw.redrawButton}</Button>
           )}
+          {!emailsQueued && toNotify > 0 ? (
+            <Button variant="secondary" onClick={() => void sendEmails()}>{copy.draw.sendEmails(toNotify)}</Button>
+          ) : null}
           {mine.some((c) => c.date >= today) ? (
             <Button variant="ghost" onClick={() => setConfirmingClear(true)}>{copy.draw.clearButton}</Button>
           ) : null}
         </div>
       </div>
+      {emailsQueued ? <p className="text-muted" role="status">{copy.draw.emailsQueued}</p> : null}
       {confirmingClear ? (
         <div className="clear-confirm" role="alert">
           <p>{copy.draw.clearWarning(team.name, year)}</p>

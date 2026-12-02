@@ -8,7 +8,7 @@ import { drawTeam, type DrawResult } from '../domain/draw';
 import { canOrganize } from '../domain/eligibility';
 import { personEffects } from '../domain/personEffects';
 import { seededRng } from '../domain/rng';
-import type { Access, Celebration, Collection, Id, Person, Settings, Team } from '../domain/types';
+import type { Access, Celebration, Collection, Id, MailRequest, Person, Settings, Team } from '../domain/types';
 import { useSessionStore } from './sessionStore';
 
 export const DEFAULT_SETTINGS: Settings = { currency: '$', defaultAmountPerPerson: 0 };
@@ -28,6 +28,8 @@ interface DataState {
   mine: Celebration[];
   settings: Settings;
   access: Access[];
+  /** Pedidos de "Enviar emails" todavía sin procesar. */
+  mailRequests: MailRequest[];
   status: Status;
 
   configure(repo: BdayRepository, today?: () => string): void;
@@ -43,6 +45,8 @@ interface DataState {
   confirmDraw(result: DrawResult): Promise<void>;
   /** Borra los cumpleaños futuros sorteados del equipo en el año elegido, salvo los que tienen colecta en curso. */
   clearDraw(teamId: Id): Promise<{ deleted: number; kept: number }>;
+  /** Deja en cola el envío de los mails de asignación del equipo en el año elegido. */
+  requestMail(teamId: Id): Promise<void>;
   assignOrganizer(celebrationId: Id, organizerId: Id | null): Promise<void>;
   resolveReview(celebrationId: Id, action: 'keep' | 'delete'): Promise<void>;
   saveCollection(celebrationId: Id, collection: Collection): Promise<void>;
@@ -89,11 +93,12 @@ export const useDataStore = create<DataState>((set, get) => {
     mine: [],
     settings: DEFAULT_SETTINGS,
     access: [],
+    mailRequests: [],
     status: 'idle',
 
     configure(repo, today = todayLocal) {
       const year = Number(today().slice(0, 4));
-      set({ repo, today, year, teams: [], people: [], celebrations: [], mine: [], access: [], status: 'idle' });
+      set({ repo, today, year, teams: [], people: [], celebrations: [], mine: [], access: [], mailRequests: [], status: 'idle' });
     },
 
     currentYear() {
@@ -105,12 +110,12 @@ export const useDataStore = create<DataState>((set, get) => {
       const y = get().currentYear();
       set({ status: 'loading' });
       try {
-        const [teams, people, thisYear, nextYear, settings, access] = await Promise.all([
+        const [teams, people, thisYear, nextYear, settings, access, mailRequests] = await Promise.all([
           repo.listTeams(), repo.listPeople(), repo.listCelebrations(y), repo.listCelebrations(y + 1),
-          repo.getSettings(), repo.listAccess(),
+          repo.getSettings(), repo.listAccess(), repo.listMailRequests(),
         ]);
         set({
-          teams, people, celebrations: [...thisYear, ...nextYear], settings: settings ?? DEFAULT_SETTINGS, access,
+          teams, people, celebrations: [...thisYear, ...nextYear], settings: settings ?? DEFAULT_SETTINGS, access, mailRequests,
           status: 'ready',
         });
       } catch {
@@ -220,6 +225,15 @@ export const useDataStore = create<DataState>((set, get) => {
         await reload();
       }
       return { deleted: doomed.length, kept: future.length - doomed.length };
+    },
+
+    async requestMail(teamId) {
+      const { year } = get();
+      const doc: MailRequest = {
+        id: `${year}_${teamId}`, teamId, year, requestedAt: nowIso(), requestedBy: useSessionStore.getState().email ?? '',
+      };
+      await get().repo.commit([{ op: 'put', collection: 'mailRequests', doc }]);
+      await reload();
     },
 
     async assignOrganizer(celebrationId, organizerId) {

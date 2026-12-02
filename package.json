@@ -11,7 +11,9 @@
     "test:watch": "vitest",
     "test:emulator": "firebase emulators:exec --project bdaysync-rules-test --only firestore \"vitest run --config vitest.emulator.config.ts\"",
     "lint": "eslint src",
-    "check": "tsc --noEmit && npm run lint && npm test"
+    "check": "tsc --noEmit && npm run typecheck:mailer && npm run lint && npm test",
+    "mailer": "tsx mailer/main.ts",
+    "typecheck:mailer": "tsc -p mailer/tsconfig.json"
   },
   "dependencies": {
     "firebase": "^12.19.0",
@@ -27,13 +29,16 @@
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.7",
+    "@types/node": "^26.6.11",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",
     "@typescript-eslint/parser": "^8.69.0",
     "@vitejs/plugin-react": "^6.1.2",
     "eslint": "^9.39.5",
+    "firebase-admin": "^14.5.1",
     "firebase-tools": "^15.34.0",
     "jsdom": "^26.1.0",
+    "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "vite": "^8.3.4",
     "vite-plugin-pwa": "^2.0.0",
