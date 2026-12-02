@@ -15,7 +15,26 @@ export const copy = {
     title: 'No tienes acceso',
     body: 'Pide a un administrador que te agregue.',
   },
-  home: { title: 'Inicio' },
+  home: {
+    title: 'Inicio',
+    upcoming: 'Próximos cumpleaños (60 días)',
+    empty: 'No hay cumpleaños en los próximos 60 días.',
+    colDate: 'Fecha',
+    colPerson: 'Cumpleañero',
+    colTeam: 'Equipo',
+    colOrganizer: 'Organiza',
+    noOrganizer: 'Sin organizador',
+    ownHidden: 'Tu cumpleaños — oculto',
+    unassigned: (n: number) => `${n} cumpleaños sin organizador`,
+    goToDraw: 'Ir al sorteo',
+    needsReview: (n: number) => (n === 1 ? '1 celebración para revisar' : `${n} celebraciones para revisar`),
+    reviewHelp: 'La persona cambió de equipo o dejó de participar, pero la colecta ya había empezado.',
+    reviewKeep: 'Mantener',
+    reviewDelete: 'Eliminar',
+    organizersWithoutEmail: (n: number) => (n === 1
+      ? '1 organizador sin email no puede ver sus cumpleaños'
+      : `${n} organizadores sin email no pueden ver sus cumpleaños`),
+  },
   people: { title: 'Personas' },
   mine: { title: 'Mis cumpleaños' },
   login: {
