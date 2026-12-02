@@ -1,6 +1,23 @@
 /** Todos los textos de la interfaz, en español neutro (sin voseo). */
 export const copy = {
   brand: { name: 'BdaySync', tagline: 'Cumpleaños del equipo' },
+  nav: {
+    home: 'Inicio',
+    people: 'Personas',
+    teams: 'Equipos',
+    draw: 'Sorteo',
+    mine: 'Mis cumpleaños',
+    settings: 'Ajustes',
+    signOut: 'Cerrar sesión',
+    toggleSidebar: 'Abrir o cerrar el menú',
+  },
+  noAccess: {
+    title: 'No tienes acceso',
+    body: 'Pide a un administrador que te agregue.',
+  },
+  home: { title: 'Inicio' },
+  people: { title: 'Personas' },
+  mine: { title: 'Mis cumpleaños' },
   login: {
     title: 'Inicia sesión para organizar los cumpleaños',
     body: 'Ingresa con tu cuenta de Google de la oficina.',
@@ -27,12 +44,15 @@ export const copy = {
     writeRejected: 'No se pudo guardar un cambio en el servidor. Recarga para ver el estado real.',
   },
   teams: {
+    title: 'Equipos',
     hasPeople: 'Mueve o elimina a sus personas primero.',
   },
   draw: {
+    title: 'Sorteo',
     invalidOrganizer: 'Solo puede organizar alguien del mismo equipo que pueda organizar, y nunca el propio cumpleañero.',
   },
   settings: {
+    title: 'Ajustes',
     lastAdmin: 'Tiene que quedar al menos un administrador.',
     cannotRemoveSelf: 'No puedes quitarte a ti mismo como administrador.',
   },
