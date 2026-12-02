@@ -1,7 +1,7 @@
 # BdaySync — Diseño (entrega 1 + base para colectas)
 
 Fecha: 2026-12-02
-Estado: borrador, pendiente de aprobación
+Estado: aprobado (2026-12-02)
 
 ## 1. Qué es y por qué
 
@@ -13,7 +13,7 @@ equipo, y deja a la vista quién organiza cada cumpleaño.
 cumpleaños tiene un organizador de su mismo equipo, nadie organiza el suyo, y
 la carga queda pareja. Los resultados se pueden corregir a mano.
 
-**Segunda etapa (se deja preparada):** el organizador entra con su cuenta de
+**También en esta entrega:** el organizador entra con su cuenta de
 Google, ve los cumpleaños que le tocan y lleva la colecta: monto por persona,
 quién pagó, totales y costo del regalo.
 
@@ -24,7 +24,7 @@ quién pagó, totales y costo del regalo.
   email opcional, exclusiones).
 - Sorteo anual por equipo, con vista previa antes de confirmar.
 - Edición manual de cualquier asignación.
-- Vista "Mis cumpleaños" para organizadores, con la colecta (etapa 2, ver §8).
+- Vista "Mis cumpleaños" para organizadores, con la colecta (ver §8).
 
 **No-objetivos (por ahora)**
 - Recordatorios por mail o notificaciones.
@@ -230,7 +230,7 @@ que te agregue."
 organizador ni la colecta de la celebración propia del usuario logueado (ni
 siquiera a un admin). Al admin se le muestra "Tu cumpleaños — oculto".
 
-## 8. Etapa 2: la colecta (modelo listo, pantalla en la siguiente entrega)
+## 8. La colecta (entra en esta entrega)
 
 ```ts
 interface Collection {
@@ -249,8 +249,9 @@ interface Collection {
 - `amount` permite un monto distinto para una persona (ej. pone menos).
 - **Totales:** esperado (Σ montos), recaudado (Σ montos con `paid`),
   pendiente, costo del regalo, diferencia.
-- Entra en esta entrega: el tipo, las reglas de seguridad y los tests de
-  reglas. La pantalla de colecta puede quedar en la entrega 2.
+- Entra completa en esta entrega: modelo, reglas, tests y la pantalla de
+  detalle en "Mis cumpleaños" (datos del regalo, monto, lista de aportantes
+  con "pagó", totales). Decidido por el usuario (2026-12-02).
 
 ## 9. Seguridad (firestore.rules)
 
@@ -266,10 +267,15 @@ isMember    = exists(access/email)
 | `access` | el propio doc; admin todos | admin |
 | `settings` | member | admin |
 | `teams`, `people` | member (el organizador necesita la lista para los aportantes) | admin |
-| `celebrations` | admin **o** `organizerEmail == email`, y en ambos casos `personEmail != email` | admin: todo, salvo leer/editar la propia. Organizador: solo el campo `collection` de las que organiza |
+| `celebrations` | admin: todas. Organizador: las que organiza (`organizerEmail == email`) | admin: todo. Organizador: solo el campo `collection` de las que organiza |
 
-Limitación conocida: un admin, con la consola de Firebase, podría ver su
-propia celebración. La app nunca se la muestra; alcanza para el uso previsto.
+**Cumpleaños de un admin (decidido por el usuario, opción "a"):** a nivel de
+datos el admin lee y escribe todas las celebraciones, incluida la suya, para
+que el sorteo y las correcciones funcionen igual en todos los equipos. La
+**app** nunca le muestra el organizador ni la colecta de su propia celebración
+(ver §7). Un admin podría verlo desde la consola de Firebase; se acepta.
+Las consultas de listas no filtran por `personEmail` en Firestore: el
+ocultamiento es en la interfaz.
 
 Reglas cubiertas con tests en el emulador, como en TravelApp.
 
