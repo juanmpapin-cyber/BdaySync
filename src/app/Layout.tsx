@@ -30,6 +30,7 @@ export function Layout() {
             <Outlet />
           </Suspense>
         </ErrorBoundary>
+        <img className="mascot" src="/capibara.svg" alt="" aria-hidden="true" />
       </main>
       <Confetti />
     </div>
