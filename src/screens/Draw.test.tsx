@@ -149,3 +149,36 @@ describe('Sorteo', () => {
     expect(within(select).getByRole('option', { name: copy.draw.loadOption('Beto', 0) })).toBeInTheDocument();
   });
 });
+
+describe('Sorteo sin sortear todavía', () => {
+  const novDic = [
+    makePerson({ id: 'm', name: 'Mañana', birthday: { month: 12, day: 3 } }),
+    makePerson({ id: 'd', name: 'Diciembre', birthday: { month: 12, day: 20 } }),
+    makePerson({ id: 'n', name: 'Noviembre', birthday: { month: 11, day: 10 } }),
+  ];
+
+  it('lista los cumpleaños por sortear en vez de decir que no hay', async () => {
+    await setupStores({ teams, people: novDic });
+    renderAt(<Draw />);
+    const c = card('Ventas');
+    expect(within(c).queryByText(copy.draw.emptyTeam)).not.toBeInTheDocument();
+    expect(within(c).getByText('Mañana')).toBeInTheDocument();
+    expect(within(c).getByText('Diciembre')).toBeInTheDocument();
+    expect(within(c).queryByText('Noviembre')).not.toBeInTheDocument();
+    expect(within(rowOf(c, 'Mañana')).getByText(copy.home.notDrawn)).toBeInTheDocument();
+  });
+
+  it('en 2027 lista a los tres', async () => {
+    await setupStores({ teams, people: novDic });
+    renderAt(<Draw />);
+    await chooseYear('2027');
+    const c = card('Ventas');
+    for (const name of ['Mañana', 'Diciembre', 'Noviembre']) expect(within(c).getByText(name)).toBeInTheDocument();
+  });
+
+  it('dice que no hay cumpleaños solo cuando realmente no quedan', async () => {
+    await setupStores({ teams, people: [makePerson({ id: 'n', name: 'Noviembre', birthday: { month: 11, day: 10 } })] });
+    renderAt(<Draw />);
+    expect(within(card('Ventas')).getByText(copy.draw.emptyTeam)).toBeInTheDocument();
+  });
+});

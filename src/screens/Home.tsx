@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { copy } from '../copy/es';
 import { daysBetween } from '../domain/birthday';
 import type { Celebration } from '../domain/types';
+import { isPending, nextPending } from '../domain/pending';
 import { isOwnCelebration } from '../domain/visibility';
 import { useDataStore } from '../store/dataStore';
 import { useSessionStore } from '../store/sessionStore';
@@ -21,10 +22,12 @@ export function Home() {
   const showToast = useUiStore((s) => s.showToast);
 
   const future = celebrations.filter((c) => c.date >= today);
-  const upcoming = future
+  // Los que todavía no pasaron por el sorteo también son próximos cumpleaños.
+  const pending = nextPending(people, celebrations, today);
+  const upcoming = [...future, ...pending]
     .filter((c) => daysBetween(today, c.date) <= WINDOW_DAYS)
     .sort((a, b) => a.date.localeCompare(b.date));
-  const unassigned = future.filter((c) => c.organizerId === undefined).length;
+  const unassigned = future.filter((c) => c.organizerId === undefined).length + pending.length;
   const toReview = celebrations.filter((c) => c.needsReview === true);
   const organizerIds = new Set(future.map((c) => c.organizerId).filter((id): id is string => id !== undefined));
   const withoutEmail = people.filter((p) => organizerIds.has(p.id) && p.email === undefined).length;
@@ -89,9 +92,11 @@ export function Home() {
                     <td>{c.personName}</td>
                     <td>{teamName(c.teamId)}</td>
                     <td>
-                      {isOwnCelebration(c, email)
-                        ? copy.home.ownHidden
-                        : (c.organizerName ?? <span className="text-muted">{copy.home.noOrganizer}</span>)}
+                      {isPending(c)
+                        ? <span className="text-muted">{copy.home.notDrawn}</span>
+                        : isOwnCelebration(c, email)
+                          ? copy.home.ownHidden
+                          : (c.organizerName ?? <span className="text-muted">{copy.home.noOrganizer}</span>)}
                     </td>
                   </tr>
                 ))}

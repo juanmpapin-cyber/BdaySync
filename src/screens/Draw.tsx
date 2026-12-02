@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { copy } from '../copy/es';
-import { celebrationDate, celebrationId } from '../domain/birthday';
-import { isCelebrated } from '../domain/eligibility';
+import { isPending, pendingForYear } from '../domain/pending';
 import type { Celebration, Team } from '../domain/types';
 import { isOwnCelebration } from '../domain/visibility';
 import { useDataStore } from '../store/dataStore';
@@ -79,9 +78,9 @@ function TeamCard({ team, onDraw, onAssign }: {
   const mine = celebrations
     .filter((c) => c.year === year && c.teamId === team.id)
     .sort((a, b) => a.date.localeCompare(b.date));
-  const ids = new Set(mine.map((c) => c.id));
-  const missing = people.filter((p) => p.teamId === team.id && isCelebrated(p)
-    && celebrationDate(year, p.birthday) >= today && !ids.has(celebrationId(year, p.id))).length;
+  const notDrawn = pendingForYear(people.filter((p) => p.teamId === team.id), celebrations, year, today);
+  const missing = notDrawn.length;
+  const rows = [...mine, ...notDrawn].sort((a, b) => a.date.localeCompare(b.date));
   const pending = missing + mine.filter((c) => c.date >= today && c.organizerId === undefined).length;
   const status = mine.length === 0 ? copy.draw.statusNone : pending > 0 ? copy.draw.statusPending(pending) : copy.draw.statusDone;
   const titleId = `team-${team.id}`;
@@ -100,7 +99,7 @@ function TeamCard({ team, onDraw, onAssign }: {
           )}
         </div>
       </div>
-      {mine.length === 0 ? (
+      {rows.length === 0 ? (
         <p className="text-muted">{copy.draw.emptyTeam}</p>
       ) : (
         <div className="table-scroll">
@@ -114,7 +113,17 @@ function TeamCard({ team, onDraw, onAssign }: {
               </tr>
             </thead>
             <tbody>
-              {mine.map((c) => {
+              {rows.map((c) => {
+                if (isPending(c)) {
+                  return (
+                    <tr key={c.id}>
+                      <td>{formatDay(c.date)}</td>
+                      <td>{c.personName}</td>
+                      <td><span className="text-muted">{copy.home.notDrawn}</span></td>
+                      <td />
+                    </tr>
+                  );
+                }
                 const own = isOwnCelebration(c, email);
                 return (
                   <tr key={c.id}>

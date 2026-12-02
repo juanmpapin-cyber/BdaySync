@@ -46,7 +46,10 @@ describe('Inicio', () => {
 
   it('avisa cuántos cumpleaños no tienen organizador', async () => {
     await setupStores({
-      people,
+      people: [
+        makePerson({ id: 'a', name: 'Ana', birthday: { month: 12, day: 12 } }),
+        makePerson({ id: 'n', name: 'Nico', birthday: { month: 5, day: 12 } }),
+      ],
       celebrations: [
         makeCelebration({ personId: 'a', year: 2026, date: '2026-12-12' }),
         makeCelebration({ personId: 'n', year: 2027, date: '2027-05-12' }),
@@ -75,5 +78,19 @@ describe('Inicio', () => {
     expect(screen.getByText(copy.home.needsReview(1))).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: copy.home.reviewDelete }));
     expect(await repo.listCelebrations(2027)).toEqual([]);
+  });
+});
+
+describe('Inicio sin sorteo', () => {
+  it('muestra los cumpleaños próximos aunque todavía no se hayan sorteado', async () => {
+    await setupStores({
+      teams: [makeTeam({ id: 't1', name: 'Ventas' })],
+      people: [makePerson({ id: 'm', name: 'Mañana', birthday: { month: 12, day: 3 } })],
+    });
+    renderAt(<Home />);
+    expect(screen.queryByText(copy.home.empty)).not.toBeInTheDocument();
+    const row = screen.getByText('Mañana').closest('tr') as HTMLElement;
+    expect(within(row).getByText(copy.home.notDrawn)).toBeInTheDocument();
+    expect(screen.getByText(copy.home.unassigned(1))).toBeInTheDocument();
   });
 });

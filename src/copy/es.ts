@@ -24,6 +24,7 @@ export const copy = {
     colTeam: 'Equipo',
     colOrganizer: 'Organiza',
     noOrganizer: 'Sin organizador',
+    notDrawn: 'Por sortear',
     ownHidden: 'Tu cumpleaños — oculto',
     unassigned: (n: number) => `${n} cumpleaños sin organizador`,
     goToDraw: 'Ir al sorteo',
