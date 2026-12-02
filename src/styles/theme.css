@@ -97,3 +97,32 @@
   .sidebar-toggle { border-radius: var(--radius-sm); }
   .sidebar-brand { padding-top: 64px; }
 }
+
+/* — confeti al confirmar un sorteo (ver ui/Confetti.tsx) — */
+.confetti {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+.confetti-piece {
+  position: absolute;
+  top: -3vh;
+  width: 0.55rem;
+  height: 0.9rem;
+  border-radius: 2px;
+  opacity: 0;
+  animation-name: confetti-fall;
+  animation-timing-function: cubic-bezier(0.25, 0.6, 0.5, 1);
+  animation-fill-mode: forwards;
+}
+.confetti-piece.is-round { width: 0.6rem; height: 0.6rem; border-radius: 50%; }
+@keyframes confetti-fall {
+  0% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(var(--drift), 105vh, 0) rotate(var(--spin)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .confetti { display: none; }
+}

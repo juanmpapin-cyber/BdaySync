@@ -22,6 +22,7 @@ export function DrawPreviewDrawer({ team, mode, onClose }: Props) {
   const people = useDataStore((s) => s.people);
   const email = useSessionStore((s) => s.email);
   const showToast = useUiStore((s) => s.showToast);
+  const celebrate = useUiStore((s) => s.celebrate);
   const [result, setResult] = useState<DrawResult>(() => previewDraw(team.id, mode));
 
   const nameOf = (id: string) => people.find((p) => p.id === id)?.name ?? id;
@@ -32,6 +33,7 @@ export function DrawPreviewDrawer({ team, mode, onClose }: Props) {
     event.preventDefault();
     try {
       await confirmDraw(result);
+      if (result.writes.length > 0) celebrate();
       onClose();
     } catch (e) {
       showToast(e instanceof Error ? e.message : String(e));

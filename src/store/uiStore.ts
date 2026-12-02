@@ -5,6 +5,9 @@ interface UiState {
   toast: string | null;
   showToast(message: string): void;
   dismissToast(): void;
+  /** Cuenta los festejos: cada aumento tira una ronda de confeti (lo muestra `Confetti`). */
+  confetti: number;
+  celebrate(): void;
 }
 
 export const useUiStore = create<UiState>((set) => ({
@@ -14,5 +17,9 @@ export const useUiStore = create<UiState>((set) => ({
   },
   dismissToast() {
     set({ toast: null });
+  },
+  confetti: 0,
+  celebrate() {
+    set((s) => ({ confetti: s.confetti + 1 }));
   },
 }));

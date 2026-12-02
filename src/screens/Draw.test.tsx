@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { copy } from '../copy/es';
 import { makeCelebration, makePerson, makeTeam } from '../test/factories';
+import { useUiStore } from '../store/uiStore';
 import { renderAt, setupStores } from '../test/renderWithStores';
 import { Draw } from './Draw';
 
@@ -32,6 +33,7 @@ function card(teamName: string): HTMLElement {
 describe('Sorteo', () => {
   it('sortea con vista previa y al confirmar guarda un organizador por cumpleaños', async () => {
     const repo = await setupStores({ teams, people: ventas });
+    useUiStore.setState({ confetti: 0 });
     renderAt(<Draw />);
     await chooseYear('2027');
     expect(within(card('Ventas')).getByText(copy.draw.statusNone)).toBeInTheDocument();
@@ -41,6 +43,7 @@ describe('Sorteo', () => {
     await userEvent.click(within(preview).getByRole('button', { name: copy.draw.confirm }));
     const saved = await repo.listCelebrations(2027);
     expect(saved).toHaveLength(3);
+    expect(useUiStore.getState().confetti).toBeGreaterThan(0);
     for (const c of saved) {
       expect(c.organizerId).toBeDefined();
       expect(c.organizerId).not.toBe(c.personId);

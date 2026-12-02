@@ -1,6 +1,7 @@
 import { Suspense, useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import { copy } from '../copy/es';
+import { Confetti } from '../ui/Confetti';
 import { Icon } from '../ui/Icon';
 import { ErrorBoundary } from './ErrorBoundary';
 import { Sidebar } from './Sidebar';
@@ -30,6 +31,7 @@ export function Layout() {
           </Suspense>
         </ErrorBoundary>
       </main>
+      <Confetti />
     </div>
   );
 }
