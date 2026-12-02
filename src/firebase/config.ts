@@ -1,24 +1,21 @@
-// PROVISIONAL: valores reales del proyecto de Firebase de BdaySync en la Tarea 14.
-import { initializeApp } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager } from 'firebase/firestore';
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
 
-// No es información sensible: identifica el proyecto, no autoriza nada por
-// sí sola. La seguridad real la dan las reglas de Firestore y el login.
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: 'PENDIENTE',
-  authDomain: 'bdaysync-dev.firebaseapp.com',
-  projectId: 'bdaysync-dev',
-  storageBucket: 'bdaysync-dev.firebasestorage.app',
-  messagingSenderId: 'PENDIENTE',
-  appId: 'PENDIENTE',
+  apiKey: "AIzaSyDg-cU12hZJp0xm7U01ynV3-iG2TwRbmb8",
+  authDomain: "bdaysynch.firebaseapp.com",
+  projectId: "bdaysynch",
+  storageBucket: "bdaysynch.firebasestorage.app",
+  messagingSenderId: "190244267204",
+  appId: "1:190244267204:web:9dc4933505427a0efe1591",
+  measurementId: "G-JHJPP9XD99"
 };
 
-export const app = initializeApp(firebaseConfig);
-export const auth = getAuth(app);
-
-// Cache local persistente con soporte multi-pestaña: es lo que da el
-// offline-first pedido en el spec sin escribir motor de sync propio.
-export const db = initializeFirestore(app, {
-  localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
-});
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
