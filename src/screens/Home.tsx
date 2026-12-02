@@ -40,7 +40,7 @@ export function Home() {
 
   return (
     <>
-      <section className="section">
+      <section className="section section-festive">
         <h2>{copy.home.title}</h2>
         {unassigned > 0 ? (
           <p role="status">

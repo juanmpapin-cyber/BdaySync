@@ -23,8 +23,8 @@ export default [
           message: "Raw px value — use a design-system spacing token via var().",
         },
         {
-          selector: "Literal[value=/font-family\\s*:\\s*(?!['\\\"]?(?:Archivo))/i]",
-          message: "Font not provided by the design system. Available: Archivo.",
+          selector: "Literal[value=/font-family\\s*:\\s*(?!['\\\"]?(?:Archivo|Baloo 2))/i]",
+          message: "Font not provided by the design system. Available: Archivo, Baloo 2.",
         },
       ],
     },

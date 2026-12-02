@@ -1,51 +1,99 @@
-/* Tema provisorio de BdaySync: neutro gris/azul.
+/* Tema "Pastel de cumpleaños" de BdaySync.
  *
- * Se carga DESPUÉS de modernist.css y app.css y solo redefine tokens. La
- * identidad visual definitiva (colores, íconos, imágenes) se decide en un
- * paso de diseño posterior; este archivo es el que se reemplaza.
- * El azul (#1d4ed8) da más de 6:1 sobre el fondo claro, así que sirve tanto
- * de relleno como de color de texto.
+ * Se carga DESPUÉS de modernist.css y app.css: redefine tokens y suma unos
+ * pocos toques festivos (menú lavanda, confeti en Inicio). La parte de
+ * trabajo (tablas, formularios) sigue clara y legible.
+ * Contraste (fondo #fff6f8): texto #3d2856 ≈ 12:1, acento #6a3fb0 ≈ 6.9:1,
+ * neutral-600 sobre la superficie lavanda ≥ 4.5:1.
+ * Spec: docs/superpowers/specs/2026-12-02-bdaysync-estilo-festivo-design.md
  */
 
 :root {
-  --color-bg: #f8fafc;
-  --color-surface: #eef2f7;
-  --color-text: #0f172a;
-  --color-accent: #1d4ed8;
-  --color-accent-2: #3b82f6;
-  --color-divider: color-mix(in srgb, #0f172a 30%, transparent);
+  --color-bg: #fff6f8;
+  --color-surface: #efe8ff;
+  --color-text: #3d2856;
+  --color-accent: #6a3fb0;
+  --color-accent-2: #f7845f;
+  --color-divider: color-mix(in srgb, #3d2856 18%, transparent);
 
-  --color-accent-100: #eff6ff;
-  --color-accent-200: #dbeafe;
-  --color-accent-300: #bfdbfe;
-  --color-accent-400: #93c5fd;
-  --color-accent-500: #3b82f6;
-  --color-accent-600: #1d4ed8;
-  --color-accent-700: #1e40af;
-  --color-accent-800: #1e3a8a;
-  --color-accent-900: #172554;
+  /* ciruela / lavanda */
+  --color-accent-100: #f5f0ff;
+  --color-accent-200: #e9dfff;
+  --color-accent-300: #d4c2fb;
+  --color-accent-400: #b496f0;
+  --color-accent-500: #8b5fd6;
+  --color-accent-600: #6a3fb0;
+  --color-accent-700: #56318f;
+  --color-accent-800: #432671;
+  --color-accent-900: #2e1a4f;
 
-  --color-accent-2-100: #eff6ff;
-  --color-accent-2-200: #dbeafe;
-  --color-accent-2-300: #bfdbfe;
-  --color-accent-2-400: #93c5fd;
-  --color-accent-2-500: #60a5fa;
-  --color-accent-2-600: #3b82f6;
-  --color-accent-2-700: #2563eb;
-  --color-accent-2-800: #1d4ed8;
-  --color-accent-2-900: #1e3a8a;
+  /* durazno */
+  --color-accent-2-100: #fff3ee;
+  --color-accent-2-200: #ffe0d4;
+  --color-accent-2-300: #ffc6b3;
+  --color-accent-2-400: #ffa68a;
+  --color-accent-2-500: #f7845f;
+  --color-accent-2-600: #d9653f;
+  --color-accent-2-700: #a8482a;
+  --color-accent-2-800: #7a2f18;
+  --color-accent-2-900: #4d1c0e;
 
-  --color-neutral-100: #f1f5f9;
-  --color-neutral-200: #e2e8f0;
-  --color-neutral-300: #cbd5e1;
-  --color-neutral-400: #94a3b8;
-  --color-neutral-500: #64748b;
-  --color-neutral-600: #475569;
-  --color-neutral-700: #334155;
-  --color-neutral-800: #1e293b;
-  --color-neutral-900: #0f172a;
+  /* neutros tintados de lavanda */
+  --color-neutral-100: #f7f3fb;
+  --color-neutral-200: #ece5f3;
+  --color-neutral-300: #d9cfe5;
+  --color-neutral-400: #ada0bf;
+  --color-neutral-500: #7f7294;
+  --color-neutral-600: #5d5173;
+  --color-neutral-700: #4a3f5e;
+  --color-neutral-800: #352a47;
+  --color-neutral-900: #241b33;
 
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
+  /* acompañantes del confeti */
+  --color-mint: #bdeee0;
+  --color-butter: #ffe7a3;
+
+  --font-heading: "Baloo 2", "Archivo", system-ui, sans-serif;
+  --font-heading-weight: 700;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+}
+
+/* — menú lateral lavanda — */
+.sidebar { border-right: 0; }
+.sidebar-brand-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 24px;
+  color: var(--color-accent);
+}
+.sidebar-brand-logo { width: 32px; height: 32px; flex: none; }
+.sidebar-views { padding: 0 var(--space-2); gap: 2px; }
+.view-link { border-left: 0; border-radius: var(--radius-sm); }
+.view-link:hover { background: color-mix(in srgb, white 50%, transparent); }
+.view-link.is-active {
+  background: white;
+  color: var(--color-accent);
+  box-shadow: 0 1px 0 var(--color-accent-300);
+}
+
+/* — Inicio: franja de confeti sobre el título — */
+.section-festive > h2:first-child {
+  padding-top: var(--space-6);
+  background:
+    no-repeat left top / 180px 18px
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 18'%3E%3Crect x='2' y='6' width='12' height='5' rx='2.5' fill='%23c9b6ff' transform='rotate(-18 8 8)'/%3E%3Ccircle cx='26' cy='9' r='3.5' fill='%23ffc6b3'/%3E%3Crect x='38' y='4' width='12' height='5' rx='2.5' fill='%23bdeee0' transform='rotate(24 44 6)'/%3E%3Ccircle cx='62' cy='12' r='3' fill='%23ffe7a3'/%3E%3Crect x='74' y='7' width='12' height='5' rx='2.5' fill='%23ffa68a' transform='rotate(-30 80 9)'/%3E%3Ccircle cx='98' cy='6' r='3.5' fill='%23b496f0'/%3E%3Crect x='110' y='8' width='12' height='5' rx='2.5' fill='%23ffe7a3' transform='rotate(16 116 10)'/%3E%3Ccircle cx='134' cy='11' r='3' fill='%23bdeee0'/%3E%3Crect x='146' y='4' width='12' height='5' rx='2.5' fill='%23c9b6ff' transform='rotate(-22 152 6)'/%3E%3Ccircle cx='170' cy='9' r='3.5' fill='%23ffc6b3'/%3E%3C/svg%3E");
+}
+
+/* Texto secundario con contraste AA sobre el fondo rosado. */
+.text-muted { color: var(--color-neutral-600); }
+.sidebar-brand-name .accent { margin-left: calc(-1 * var(--space-2)); color: var(--color-accent-2); }
+
+/* Mobile: el botón ☰ redondeado y el menú abierto deja lugar al botón. */
+@media (max-width: 767px) {
+  .sidebar-toggle { border-radius: var(--radius-sm); }
+  .sidebar-brand { padding-top: 64px; }
 }

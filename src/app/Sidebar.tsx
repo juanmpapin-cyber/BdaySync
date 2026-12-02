@@ -32,6 +32,7 @@ export function Sidebar({ open = false, onNavigate }: { open?: boolean; onNaviga
     <aside className={open ? 'sidebar is-open' : 'sidebar'}>
       <div className="sidebar-brand">
         <div className="sidebar-brand-name">
+          <img className="sidebar-brand-logo" src="/icon.svg" alt="" />
           {copy.brand.name}
           <span className="accent">.</span>
         </div>
