@@ -51,7 +51,7 @@ jobs:
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          projectId: bdaysync-dev  # PENDIENTE: id real del proyecto de Firebase
+          projectId: bdaysynch
           channelId: live
           # Fijada, no "latest": la 15.34.2 empezó a pedir el permiso
           # serviceusage.services.get, que la cuenta de servicio del deploy no
