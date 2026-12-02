@@ -746,3 +746,9 @@
   .map-layout { grid-template-columns: 1fr; }
   .map-canvas { min-height: 60vh; }
 }
+
+/* BdaySync */
+.filters { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-end; margin-bottom: var(--space-4); }
+.filters .field { margin: 0; min-width: 12rem; }
+.checkbox { display: flex; gap: var(--space-2); align-items: center; margin: var(--space-2) 0; }
+.sidebar-views .view-link { display: flex; align-items: center; gap: var(--space-2); }
