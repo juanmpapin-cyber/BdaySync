@@ -40,3 +40,11 @@ export function syncContributors(
   }
   return { ...base, contributors };
 }
+
+/** La colecta ya empezó: alguien pagó, hay un monto distinto o se cargó algo del regalo. */
+export function hasCollectionActivity(c: Collection | undefined): boolean {
+  if (c === undefined) return false;
+  const filled = (s: string | undefined) => s !== undefined && s.trim() !== '';
+  return Object.values(c.contributors).some((who) => who.paid || who.amount !== undefined)
+    || c.giftCost !== undefined || filled(c.giftDescription) || filled(c.notes);
+}

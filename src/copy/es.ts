@@ -157,6 +157,14 @@ export const copy = {
     drawButton: 'Sortear',
     fillButton: 'Completar',
     redrawButton: 'Volver a sortear',
+    clearButton: 'Borrar sorteo',
+    clearWarning: (team: string, year: number) =>
+      `Se borrarán los organizadores de los cumpleaños futuros de ${team} en ${year}, también los asignados a mano. Los que ya tienen colecta en curso se mantienen.`,
+    clearConfirm: 'Sí, borrar',
+    clearCancel: 'Cancelar',
+    cleared: (kept: number) => (kept === 0
+      ? 'Sorteo borrado.'
+      : `Sorteo borrado. Se ${kept === 1 ? 'mantuvo 1 cumpleaños porque ya tiene' : `mantuvieron ${kept} cumpleaños porque ya tienen`} colecta en curso.`),
     redrawWarning: 'Se reasignarán los cumpleaños futuros sorteados. Las asignaciones manuales se mantienen.',
     previewTitle: (team: string) => `Vista previa · ${team}`,
     confirm: 'Confirmar',

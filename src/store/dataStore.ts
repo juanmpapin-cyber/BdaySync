@@ -3,6 +3,7 @@ import { copy } from '../copy/es';
 import { createMemoryRepository } from '../data/memoryRepository';
 import type { BdayRepository, WriteOp } from '../data/repository';
 import { normalizeEmail, nowIso, todayLocal } from '../domain/birthday';
+import { hasCollectionActivity } from '../domain/collection';
 import { drawTeam, type DrawResult } from '../domain/draw';
 import { canOrganize } from '../domain/eligibility';
 import { personEffects } from '../domain/personEffects';
@@ -40,6 +41,8 @@ interface DataState {
   deletePerson(id: Id): Promise<void>;
   previewDraw(teamId: Id, mode: 'fill' | 'redraw', seed?: number): DrawResult;
   confirmDraw(result: DrawResult): Promise<void>;
+  /** Borra los cumpleaños futuros sorteados del equipo en el año elegido, salvo los que tienen colecta en curso. */
+  clearDraw(teamId: Id): Promise<{ deleted: number; kept: number }>;
   assignOrganizer(celebrationId: Id, organizerId: Id | null): Promise<void>;
   resolveReview(celebrationId: Id, action: 'keep' | 'delete'): Promise<void>;
   saveCollection(celebrationId: Id, collection: Collection): Promise<void>;
@@ -205,6 +208,18 @@ export const useDataStore = create<DataState>((set, get) => {
       const ops: WriteOp[] = result.writes.map((doc) => ({ op: 'put', collection: 'celebrations', doc }));
       if (ops.length > 0) await get().repo.commit(ops);
       await reload();
+    },
+
+    async clearDraw(teamId) {
+      const { year, celebrations } = get();
+      const today = get().today();
+      const future = celebrations.filter((c) => c.year === year && c.teamId === teamId && c.date >= today);
+      const doomed = future.filter((c) => !hasCollectionActivity(c.collection));
+      if (doomed.length > 0) {
+        await get().repo.commit(doomed.map((c) => ({ op: 'delete', collection: 'celebrations', id: c.id })));
+        await reload();
+      }
+      return { deleted: doomed.length, kept: future.length - doomed.length };
     },
 
     async assignOrganizer(celebrationId, organizerId) {

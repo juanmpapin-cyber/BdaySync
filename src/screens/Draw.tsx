@@ -5,6 +5,7 @@ import type { Celebration, Team } from '../domain/types';
 import { isOwnCelebration } from '../domain/visibility';
 import { useDataStore } from '../store/dataStore';
 import { useSessionStore } from '../store/sessionStore';
+import { useUiStore } from '../store/uiStore';
 import { Button } from '../ui/Button';
 import { Field, SelectInput } from '../ui/Field';
 import { Tag } from '../ui/Tag';
@@ -74,6 +75,20 @@ function TeamCard({ team, onDraw, onAssign }: {
   const celebrations = useDataStore((s) => s.celebrations);
   const today = useDataStore((s) => s.today)();
   const email = useSessionStore((s) => s.email);
+  const clearDraw = useDataStore((s) => s.clearDraw);
+  const showToast = useUiStore((s) => s.showToast);
+  const [confirmingClear, setConfirmingClear] = useState(false);
+
+  async function clear() {
+    try {
+      const { kept } = await clearDraw(team.id);
+      showToast(copy.draw.cleared(kept));
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : String(e));
+    } finally {
+      setConfirmingClear(false);
+    }
+  }
 
   const mine = celebrations
     .filter((c) => c.year === year && c.teamId === team.id)
@@ -97,8 +112,20 @@ function TeamCard({ team, onDraw, onAssign }: {
           {mine.length === 0 ? null : (
             <Button variant="secondary" onClick={() => onDraw('redraw')}>{copy.draw.redrawButton}</Button>
           )}
+          {mine.some((c) => c.date >= today) ? (
+            <Button variant="ghost" onClick={() => setConfirmingClear(true)}>{copy.draw.clearButton}</Button>
+          ) : null}
         </div>
       </div>
+      {confirmingClear ? (
+        <div className="clear-confirm" role="alert">
+          <p>{copy.draw.clearWarning(team.name, year)}</p>
+          <div className="row-actions">
+            <Button variant="primary" onClick={() => void clear()}>{copy.draw.clearConfirm}</Button>
+            <Button variant="secondary" onClick={() => setConfirmingClear(false)}>{copy.draw.clearCancel}</Button>
+          </div>
+        </div>
+      ) : null}
       {rows.length === 0 ? (
         <p className="text-muted">{copy.draw.emptyTeam}</p>
       ) : (

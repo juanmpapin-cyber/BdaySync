@@ -126,3 +126,13 @@
 @media (prefers-reduced-motion: reduce) {
   .confetti { display: none; }
 }
+
+/* — confirmación de "Borrar sorteo" — */
+.clear-confirm {
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-accent-2-100);
+  border: 1px solid var(--color-accent-2-300);
+}
+.clear-confirm p { margin: 0 0 var(--space-3); }

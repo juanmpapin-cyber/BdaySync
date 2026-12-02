@@ -185,3 +185,42 @@ describe('Sorteo sin sortear todavía', () => {
     expect(within(card('Ventas')).getByText(copy.draw.emptyTeam)).toBeInTheDocument();
   });
 });
+
+describe('Borrar sorteo', () => {
+  const people = [
+    makePerson({ id: 'a', name: 'Ana', birthday: { month: 12, day: 10 } }),
+    makePerson({ id: 'b', name: 'Beto', birthday: { month: 12, day: 20 } }),
+    makePerson({ id: 'c', name: 'Caro', birthday: { month: 11, day: 1 } }),
+  ];
+  const cels = [
+    makeCelebration({ personId: 'a', personName: 'Ana', year: 2026, date: '2026-12-10', organizerId: 'b', organizerName: 'Beto', assignment: 'manual' }),
+    makeCelebration({
+      personId: 'b', personName: 'Beto', year: 2026, date: '2026-12-20', organizerId: 'a', organizerName: 'Ana',
+      collection: { amountPerPerson: 1000, contributors: { c: { name: 'Caro', paid: true } } },
+    }),
+    makeCelebration({ personId: 'c', personName: 'Caro', year: 2026, date: '2026-11-01', organizerId: 'a', organizerName: 'Ana' }),
+  ];
+
+  it('borra los futuros, mantiene los pasados y los que tienen colecta, y avisa', async () => {
+    const repo = await setupStores({ teams, people, celebrations: cels });
+    useUiStore.setState({ toast: null });
+    renderAt(<Draw />);
+    const c = card('Ventas');
+    await userEvent.click(within(c).getByRole('button', { name: copy.draw.clearButton }));
+    expect(within(c).getByText(copy.draw.clearWarning('Ventas', 2026))).toBeInTheDocument();
+    await userEvent.click(within(c).getByRole('button', { name: copy.draw.clearConfirm }));
+    const left = (await repo.listCelebrations(2026)).map((x) => x.personId).sort();
+    expect(left).toEqual(['b', 'c']);
+    expect(useUiStore.getState().toast).toBe(copy.draw.cleared(1));
+    expect(within(rowOf(card('Ventas'), 'Ana')).getByText(copy.home.notDrawn)).toBeInTheDocument();
+  });
+
+  it('cancelar no borra nada', async () => {
+    const repo = await setupStores({ teams, people, celebrations: cels });
+    renderAt(<Draw />);
+    const c = card('Ventas');
+    await userEvent.click(within(c).getByRole('button', { name: copy.draw.clearButton }));
+    await userEvent.click(within(c).getByRole('button', { name: copy.draw.clearCancel }));
+    expect(await repo.listCelebrations(2026)).toHaveLength(3);
+  });
+});

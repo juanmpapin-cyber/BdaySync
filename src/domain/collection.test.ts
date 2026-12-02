@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { makePerson } from '../test/factories';
-import { collectionTotals, syncContributors } from './collection';
+import { collectionTotals, syncContributors, hasCollectionActivity } from './collection';
 import type { Collection } from './types';
 
 describe('collectionTotals', () => {
@@ -51,5 +51,20 @@ describe('syncContributors', () => {
     expect(c.contributors.a).toEqual({ name: 'A', paid: true, amount: 300 });
     expect(c.contributors.x).toBeUndefined();
     expect(c.contributors.b).toEqual({ name: 'B', paid: false });
+  });
+});
+
+describe('hasCollectionActivity', () => {
+  const base = { amountPerPerson: 1000, contributors: { a: { name: 'Ana', paid: false } } };
+  it('sin colecta o recién creada no cuenta', () => {
+    expect(hasCollectionActivity(undefined)).toBe(false);
+    expect(hasCollectionActivity(base)).toBe(false);
+  });
+  it('cuenta si alguien pagó o se cargó algo del regalo', () => {
+    expect(hasCollectionActivity({ ...base, contributors: { a: { name: 'Ana', paid: true } } })).toBe(true);
+    expect(hasCollectionActivity({ ...base, giftCost: 5000 })).toBe(true);
+    expect(hasCollectionActivity({ ...base, giftDescription: 'Libro' })).toBe(true);
+    expect(hasCollectionActivity({ ...base, notes: 'ver' })).toBe(true);
+    expect(hasCollectionActivity({ ...base, contributors: { a: { name: 'Ana', paid: false, amount: 500 } } })).toBe(true);
   });
 });
