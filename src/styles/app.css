@@ -752,3 +752,5 @@
 .filters .field { margin: 0; min-width: 12rem; }
 .checkbox { display: flex; gap: var(--space-2); align-items: center; margin: var(--space-2) 0; }
 .sidebar-views .view-link { display: flex; align-items: center; gap: var(--space-2); }
+.birthday-list { list-style: none; padding: 0; margin: 0; }
+.birthday-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); padding: var(--space-3) 0; border-bottom: 1px solid var(--color-divider); }
